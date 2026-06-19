@@ -6,7 +6,7 @@ ALT Tech の Blender 用アドオン集です。
 ## 含まれるアドオン
 
 - `EZY Quik Expoter`  
-  コレクション内のオブジェクトに使われているテクスチャやモデルをまとめて出力します。
+  コレクションまたは単一オブジェクトのテクスチャやモデルをまとめて出力します。
 
 - `EZY Tex Save`  
   Image Editor で開いている画像を、オブジェクト名ベースで保存します。
@@ -21,4 +21,3 @@ ALT Tech の Blender 用アドオン集です。
 
 - Blender 4.x
 - MIT License
-

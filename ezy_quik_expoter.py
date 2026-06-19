@@ -3,10 +3,10 @@ bl_info = {
     "name": "EZY Quik Expoter",
     "author": "ALT Tech",
     "license": "MIT",
-    "version": (1, 7, 5),
+    "version": (1, 8, 1),
     "blender": (4, 5, 0),
     "location": "View3D > Sidebar > Texture Save",
-    "description": "Export collection textures and models",
+    "description": "Export collection or single-object textures and models",
     "category": "Image",
 }
 
@@ -55,6 +55,8 @@ JPEG_QUALITY = 90
 ALPHA_OPAQUE_THRESHOLD = 0.999999
 DEFAULT_MAX_EXPORT_IMAGE_DIMENSION = 2048
 OBJECT_NAME_LABEL_LIMIT = 2
+TARGET_COLLECTION = "COLLECTION"
+TARGET_OBJECT = "OBJECT"
 MODEL_EXPORT_FORMAT_FBX = "FBX"
 MODEL_EXPORT_FORMAT_GLTF = "GLTF"
 MODEL_EXPORT_FORMAT_EXTENSIONS = {
@@ -417,10 +419,22 @@ def ensure_directory(directory):
     return resolved_directory
 
 
+def get_active_object(context):
+    active_object = getattr(context, "active_object", None)
+    if active_object is not None:
+        return active_object
+
+    return getattr(context, "object", None)
+
+
+def target_export_base_name(target):
+    target_name = getattr(target, "name", "") or "target"
+    base_name = sanitize_filename(target_name)
+    return base_name or "target"
+
+
 def collection_export_base_name(collection):
-    collection_name = getattr(collection, "name", "") or "collection"
-    base_name = sanitize_filename(collection_name)
-    return base_name or "collection"
+    return target_export_base_name(collection)
 
 
 def normalize_output_filepath(filepath):
@@ -700,14 +714,14 @@ def reference_key(material, group_path, node_name):
     return datablock_key(material), group_path, node_name
 
 
-def collect_collection_image_references(collection):
+def collect_image_references_from_objects(objects):
     references = {}
     reference_order = []
 
-    if collection is None:
+    if objects is None:
         return []
 
-    for obj in iter_collection_objects(collection):
+    for obj in objects:
         for material_slot in obj.material_slots:
             material = material_slot.material
             if material is None or not material.use_nodes or material.node_tree is None:
@@ -753,11 +767,25 @@ def collect_collection_image_references(collection):
     return result
 
 
-def collect_collection_images(collection):
+def collect_collection_image_references(collection):
+    if collection is None:
+        return []
+
+    return collect_image_references_from_objects(iter_collection_objects(collection))
+
+
+def collect_object_image_references(obj):
+    if obj is None:
+        return []
+
+    return collect_image_references_from_objects((obj,))
+
+
+def collect_images_from_references(references):
     unique_images = []
     seen_image_keys = set()
 
-    for reference in collect_collection_image_references(collection):
+    for reference in references:
         image_key = datablock_key(reference.image)
         if image_key in seen_image_keys:
             continue
@@ -767,14 +795,22 @@ def collect_collection_images(collection):
     return unique_images
 
 
-def collect_model_export_objects(collection):
+def collect_collection_images(collection):
+    return collect_images_from_references(collect_collection_image_references(collection))
+
+
+def collect_object_images(obj):
+    return collect_images_from_references(collect_object_image_references(obj))
+
+
+def collect_model_export_objects_from_objects(objects):
     export_objects = []
     seen_object_keys = set()
 
-    if collection is None:
+    if objects is None:
         return export_objects
 
-    for obj in iter_collection_objects(collection):
+    for obj in objects:
         if getattr(obj, "type", "") not in MODEL_EXPORTABLE_OBJECT_TYPES:
             continue
 
@@ -786,6 +822,20 @@ def collect_model_export_objects(collection):
         export_objects.append(obj)
 
     return export_objects
+
+
+def collect_collection_model_export_objects(collection):
+    if collection is None:
+        return []
+
+    return collect_model_export_objects_from_objects(iter_collection_objects(collection))
+
+
+def collect_object_model_export_objects(obj):
+    if obj is None:
+        return []
+
+    return collect_model_export_objects_from_objects((obj,))
 
 
 def collect_exported_images_from_references(references):
@@ -831,12 +881,12 @@ def build_output_path(base_name, image, allocator, extension):
     return allocator.allocate(base_name, image, extension)
 
 
-def build_model_output_path(collection, output_directory, model_export_format, allocator):
+def build_model_output_path(target, output_directory, model_export_format, allocator):
     extension = MODEL_EXPORT_FORMAT_EXTENSIONS.get(model_export_format)
     if extension is None:
         raise RuntimeError(f"Unsupported model export format: {model_export_format}")
 
-    base_name = collection_export_base_name(collection)
+    base_name = target_export_base_name(target)
     return allocator.allocate_regular(os.path.join(output_directory, f"{base_name}{extension}"))
 
 
@@ -992,16 +1042,15 @@ def export_selected_model(output_path, model_export_format):
     raise RuntimeError(f"Unsupported model export format: {model_export_format}")
 
 
-def export_collection_model(context, collection, output_directory, model_export_format):
-    export_objects = collect_model_export_objects(collection)
+def export_target_model(context, target, export_objects, output_directory, model_export_format):
     if not export_objects:
         raise RuntimeError(
-            f"No exportable model objects were found in {getattr(collection, 'name', 'collection')}"
+            f"No exportable model objects were found in {getattr(target, 'name', 'target')}"
         )
 
     allocator = OutputPathAllocator(output_directory)
     output_path = build_model_output_path(
-        collection,
+        target,
         output_directory,
         model_export_format,
         allocator,
@@ -1136,20 +1185,20 @@ def export_image(image, output_path, analysis):
         image.file_format = original_file_format
 
 
-def build_export_summary(saved_count, collection_name, model_output_path):
+def build_export_summary(saved_count, target_name, model_output_path):
     if saved_count and model_output_path:
         return (
-            f"Saved {saved_count} texture(s) from {collection_name} "
+            f"Saved {saved_count} texture(s) from {target_name} "
             f"and exported model to {model_output_path}"
         )
 
     if saved_count:
-        return f"Saved {saved_count} texture(s) from {collection_name}"
+        return f"Saved {saved_count} texture(s) from {target_name}"
 
     if model_output_path:
         return f"Exported model to {model_output_path}"
 
-    return f"Saved {saved_count} texture(s) from {collection_name}"
+    return f"Saved {saved_count} texture(s) from {target_name}"
 
 
 def build_result_details(
@@ -1172,14 +1221,14 @@ def build_result_details(
 
 def build_result_report(
     saved_count,
-    collection_name,
+    target_name,
     model_output_path,
     reused_images,
     skipped_images,
     replacement_failures,
     model_export_failure,
 ):
-    summary = build_export_summary(saved_count, collection_name, model_output_path)
+    summary = build_export_summary(saved_count, target_name, model_output_path)
     detail_parts = build_result_details(
         reused_images,
         skipped_images,
@@ -1195,7 +1244,7 @@ def build_result_report(
     return {"INFO"}, summary
 
 
-def run_scene_batch_save(context, include_model):
+def run_scene_batch_save(context, include_model, target_kind=TARGET_COLLECTION):
     directory = context.window_manager.scene_texture_batch_save_directory
     if not directory:
         return {"ERROR"}, "No directory", {"CANCELLED"}
@@ -1214,14 +1263,23 @@ def run_scene_batch_save(context, include_model):
     if not output_directory:
         return {"ERROR"}, "Invalid directory", {"CANCELLED"}
 
-    target_collection = resolve_target_collection(context)
-    if target_collection is None:
-        return {"ERROR"}, "No collection", {"CANCELLED"}
+    if target_kind == TARGET_OBJECT:
+        target = get_active_object(context)
+        if target is None:
+            return {"ERROR"}, "No active object", {"CANCELLED"}
+        target_name = getattr(target, "name", "") or "target"
+        references = collect_object_image_references(target)
+        model_objects = collect_object_model_export_objects(target) if include_model else []
+    else:
+        target = resolve_target_collection(context)
+        if target is None:
+            return {"ERROR"}, "No collection", {"CANCELLED"}
+        target_name = getattr(target, "name", "") or "collection"
+        references = collect_collection_image_references(target)
+        model_objects = collect_collection_model_export_objects(target) if include_model else []
 
-    references = collect_collection_image_references(target_collection)
     pending_references, exported_references = split_references_by_export_state(references)
     reused_images = collect_exported_images_from_references(exported_references)
-    model_objects = collect_model_export_objects(target_collection) if include_model else []
 
     if include_model:
         has_nothing_to_export = not pending_references and not model_objects
@@ -1280,9 +1338,10 @@ def run_scene_batch_save(context, include_model):
 
     if include_model and model_objects:
         try:
-            model_output_path = export_collection_model(
+            model_output_path = export_target_model(
                 context,
-                target_collection,
+                target,
+                model_objects,
                 output_directory,
                 model_export_format,
             )
@@ -1299,7 +1358,7 @@ def run_scene_batch_save(context, include_model):
 
     report_type, report_message = build_result_report(
         saved_count,
-        target_collection.name,
+        target_name,
         model_output_path,
         reused_images,
         skipped_images,
@@ -1340,8 +1399,40 @@ class TEXTURE_OT_scene_batch_save_textures(Operator):
         return operator_result
 
 
+class TEXTURE_OT_single_object_batch_save_textures(Operator):
+    bl_idname = "image.single_texture_save_textures"
+    bl_label = "Single Save Textures"
+    bl_description = "Export active object textures"
+    bl_options = {"REGISTER", "UNDO"}
+
+    def execute(self, context):
+        report_type, report_message, operator_result = run_scene_batch_save(
+            context,
+            include_model=False,
+            target_kind=TARGET_OBJECT,
+        )
+        self.report(report_type, report_message)
+        return operator_result
+
+
+class TEXTURE_OT_single_object_batch_save(Operator):
+    bl_idname = "image.single_texture_model_save"
+    bl_label = "Single Tex & Model"
+    bl_description = "Export active object textures and model"
+    bl_options = {"REGISTER", "UNDO"}
+
+    def execute(self, context):
+        report_type, report_message, operator_result = run_scene_batch_save(
+            context,
+            include_model=True,
+            target_kind=TARGET_OBJECT,
+        )
+        self.report(report_type, report_message)
+        return operator_result
+
+
 class TEXTURE_PT_scene_batch_save(Panel):
-    bl_label = "Collection Texture Save"
+    bl_label = "Texture Save"
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
     bl_category = "Texture Save"
@@ -1355,17 +1446,26 @@ class TEXTURE_PT_scene_batch_save(Panel):
         wm = context.window_manager
         scene = context.scene
 
+        active_object = get_active_object(context)
         target_collection = resolve_target_collection(context)
         images = collect_collection_images(target_collection)
-        model_objects = collect_model_export_objects(target_collection)
+        model_objects = collect_collection_model_export_objects(target_collection)
         exported_images = collect_tool_exported_images(images)
         pending_image_count = max(0, len(images) - len(exported_images))
+        single_images = collect_object_images(active_object)
+        single_exported_images = collect_tool_exported_images(single_images)
+        single_pending_image_count = max(0, len(single_images) - len(single_exported_images))
+        single_model_objects = collect_object_model_export_objects(active_object)
         layout.prop(scene, "scene_texture_batch_save_collection", text="Collection")
         layout.prop(scene, "scene_texture_batch_save_max_dimension", text="Max Size")
         layout.prop(scene, "scene_texture_batch_save_model_format", text="Model")
         layout.label(
             text=f"Target: {target_collection.name}" if target_collection else "Target: unavailable",
             icon="OUTLINER_COLLECTION",
+        )
+        layout.label(
+            text=f"Object: {active_object.name}" if active_object else "Object: unavailable",
+            icon="OBJECT_DATA",
         )
         layout.prop(wm, "scene_texture_batch_save_directory", text="Directory")
         layout.label(text=f"Images: {pending_image_count}")
@@ -1381,13 +1481,23 @@ class TEXTURE_PT_scene_batch_save(Panel):
         row.operator(TEXTURE_OT_scene_batch_save_textures.bl_idname, icon="FILE_TICK")
 
         row = layout.row()
+        row.enabled = bool(single_pending_image_count) and bool(wm.scene_texture_batch_save_directory)
+        row.operator(TEXTURE_OT_single_object_batch_save_textures.bl_idname, icon="FILE_TICK")
+
+        row = layout.row()
         row.enabled = bool(model_objects) and bool(wm.scene_texture_batch_save_directory)
         row.operator(TEXTURE_OT_scene_batch_save.bl_idname, icon="EXPORT")
+
+        row = layout.row()
+        row.enabled = bool(wm.scene_texture_batch_save_directory) and bool(single_model_objects)
+        row.operator(TEXTURE_OT_single_object_batch_save.bl_idname, icon="OBJECT_DATA")
 
 
 classes = (
     TEXTURE_OT_scene_batch_save_textures,
+    TEXTURE_OT_single_object_batch_save_textures,
     TEXTURE_OT_scene_batch_save,
+    TEXTURE_OT_single_object_batch_save,
     TEXTURE_PT_scene_batch_save,
 )
 
