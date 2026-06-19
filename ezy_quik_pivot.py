@@ -307,7 +307,7 @@ class MESH_OT_quick_pivot_lts(bpy.types.Operator):
 
 
 class MESH_OT_quick_pivot_bottom(bpy.types.Operator):
-    """Sets the pivot to each selected object's bottom center and zeroes location."""
+    """Sets the pivot to each selected object's bottom center."""
 
     bl_idname = BOTTOM_OPERATOR_IDNAME
     bl_label = "Quick Pivot Bottom"
@@ -359,11 +359,6 @@ class MESH_OT_quick_pivot_bottom(bpy.types.Operator):
                         failed_objects.append(obj.name)
                         continue
 
-                    try:
-                        zero_object_location(obj)
-                    except (ReferenceError, RuntimeError, TypeError, ValueError):
-                        failed_objects.append(obj.name)
-                        continue
                 except (ReferenceError, RuntimeError, TypeError, ValueError):
                     failed_objects.append(obj.name)
                     continue

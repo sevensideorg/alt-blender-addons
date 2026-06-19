@@ -5,7 +5,7 @@ bl_info = {
     "license": "MIT",
     "version": (1, 8, 1),
     "blender": (4, 5, 0),
-    "location": "View3D > Sidebar > Texture Save",
+    "location": "View3D > Sidebar > Quik Exporter",
     "description": "Export collection or single-object textures and models",
     "category": "Image",
 }
@@ -1432,10 +1432,10 @@ class TEXTURE_OT_single_object_batch_save(Operator):
 
 
 class TEXTURE_PT_scene_batch_save(Panel):
-    bl_label = "Texture Save"
+    bl_label = "Quik Exporter"
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
-    bl_category = "Texture Save"
+    bl_category = "Quik Exporter"
 
     @classmethod
     def poll(cls, context):

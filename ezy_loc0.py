@@ -3,7 +3,7 @@ bl_info = {
     "name": "EZY loc0",
     "author": "ALT Tech",
     "license": "MIT",
-    "version": (1, 2, 0),
+    "version": (1, 3, 0),
     "blender": (4, 5, 0),
     "location": "View3D > Tool Header (near Options)",
     "description": "Zero the location of selected objects.",
@@ -13,9 +13,11 @@ bl_info = {
 }
 
 import bpy
+from mathutils import Vector
 
 
 OBJECT_MODE = "OBJECT"
+EDIT_MODE_SET = "EDIT"
 ZERO_LOCATION = (0.0, 0.0, 0.0)
 
 
@@ -25,6 +27,82 @@ def get_selected_objects(context):
 
 def zero_object_location(obj):
     obj.location = ZERO_LOCATION
+
+
+def zero_object_z_location(obj):
+    location = obj.location.copy()
+    location.z = 0.0
+    obj.location = location
+
+
+def get_cursor_state(cursor):
+    return cursor.location.copy(), cursor.rotation_euler.copy()
+
+
+def restore_cursor_state(cursor, state):
+    location, rotation = state
+    cursor.location = location
+    cursor.rotation_euler = rotation
+
+
+def get_object_bottom_center_world_location(obj):
+    if not obj or not hasattr(obj, "bound_box") or not obj.bound_box:
+        return None
+
+    world_corners = [obj.matrix_world @ Vector(corner) for corner in obj.bound_box]
+    min_x = min(corner.x for corner in world_corners)
+    max_x = max(corner.x for corner in world_corners)
+    min_y = min(corner.y for corner in world_corners)
+    max_y = max(corner.y for corner in world_corners)
+    min_z = min(corner.z for corner in world_corners)
+
+    return Vector(((min_x + max_x) * 0.5, (min_y + max_y) * 0.5, min_z))
+
+
+def is_operator_finished(result):
+    return "FINISHED" in result
+
+
+def set_mode(mode):
+    return bpy.ops.object.mode_set(mode=mode)
+
+
+def can_apply_origin_to_cursor():
+    return bpy.ops.object.origin_set.poll()
+
+
+def apply_origin_to_cursor():
+    return bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
+
+
+def deselect_current_objects(context):
+    for obj in list(getattr(context, "selected_objects", []) or []):
+        try:
+            obj.select_set(False)
+        except (ReferenceError, RuntimeError):
+            pass
+
+
+def set_single_active_object(context, obj):
+    deselect_current_objects(context)
+    obj.select_set(True)
+    context.view_layer.objects.active = obj
+
+
+def restore_object_selection(context, selected_objects, active_object):
+    deselect_current_objects(context)
+
+    for obj in selected_objects:
+        try:
+            obj.select_set(True)
+        except (ReferenceError, RuntimeError):
+            pass
+
+    if active_object is not None:
+        try:
+            context.view_layer.objects.active = active_object
+        except (ReferenceError, RuntimeError, TypeError):
+            pass
 
 
 def zero_selected_object_locations(selected_objects):
@@ -37,6 +115,62 @@ def zero_selected_object_locations(selected_objects):
             failed_objects.append((obj.name, str(exc)))
 
     return len(selected_objects) - len(failed_objects), failed_objects
+
+
+def bottom_and_zero_selected_object_locations(context, selected_objects):
+    failed_objects = []
+    cursor = context.scene.cursor
+    cursor_state = get_cursor_state(cursor)
+    original_mode = context.mode
+    original_selected_objects = list(getattr(context, "selected_objects", []) or [])
+    original_active_object = context.view_layer.objects.active
+    should_restore_mode = False
+    processed_count = 0
+
+    try:
+        if context.mode != OBJECT_MODE:
+            mode_result = set_mode(OBJECT_MODE)
+            if not is_operator_finished(mode_result):
+                failed_objects.append(("", "Failed to switch to Object Mode."))
+                return 0, failed_objects
+            should_restore_mode = True
+
+        for obj in selected_objects:
+            bottom_center = get_object_bottom_center_world_location(obj)
+            if bottom_center is None:
+                failed_objects.append((obj.name, "No bounding box found."))
+                continue
+
+            try:
+                set_single_active_object(context, obj)
+                cursor.location = bottom_center
+
+                if not can_apply_origin_to_cursor():
+                    failed_objects.append((obj.name, "Unable to apply the pivot from cursor."))
+                    continue
+
+                origin_result = apply_origin_to_cursor()
+                if not is_operator_finished(origin_result):
+                    failed_objects.append((obj.name, "Failed to apply the pivot from cursor."))
+                    continue
+
+                zero_object_z_location(obj)
+            except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
+                failed_objects.append((obj.name, str(exc)))
+                continue
+
+            processed_count += 1
+    finally:
+        if context.mode == OBJECT_MODE:
+            restore_object_selection(context, original_selected_objects, original_active_object)
+        if should_restore_mode and context.mode != original_mode:
+            try:
+                set_mode(EDIT_MODE_SET)
+            except RuntimeError:
+                pass
+        restore_cursor_state(cursor, cursor_state)
+
+    return processed_count, failed_objects
 
 
 class OBJECT_OT_zero_selected_location(bpy.types.Operator):
@@ -74,18 +208,62 @@ class OBJECT_OT_zero_selected_location(bpy.types.Operator):
         return {"FINISHED"}
 
 
+class OBJECT_OT_bottom_selected_location(bpy.types.Operator):
+    """Sets selected objects' pivot to the bottom and zeroes Z."""
+
+    bl_idname = "object.bottom_selected_location"
+    bl_label = "btm"
+    bl_options = {"REGISTER", "UNDO"}
+
+    @classmethod
+    def poll(cls, context):
+        return context.mode == OBJECT_MODE and bool(get_selected_objects(context))
+
+    def execute(self, context):
+        selected_objects = get_selected_objects(context)
+        if not selected_objects:
+            self.report({"WARNING"}, "No selected objects found.")
+            return {"CANCELLED"}
+
+        success_count, failed_objects = bottom_and_zero_selected_object_locations(
+            context,
+            selected_objects,
+        )
+
+        if success_count == 0:
+            self.report({"ERROR"}, "Unable to apply the bottom pivot.")
+            return {"CANCELLED"}
+
+        if failed_objects:
+            self.report(
+                {"WARNING"},
+                f"Applied bottom pivot for {success_count} object(s); "
+                f"{len(failed_objects)} failed.",
+            )
+            return {"FINISHED"}
+
+        self.report({"INFO"}, f"Applied bottom pivot for {success_count} selected object(s).")
+        return {"FINISHED"}
+
+
 def draw_tool_header_button(self, context):
     layout = self.layout
-    row = layout.row()
+    row = layout.row(align=True)
     row.operator(
         OBJECT_OT_zero_selected_location.bl_idname,
         text="xyz0",
         icon="FILE_REFRESH",
     )
+    row.operator(
+        OBJECT_OT_bottom_selected_location.bl_idname,
+        text="btm",
+        icon="TRIA_DOWN",
+    )
 
 
 classes = (
     OBJECT_OT_zero_selected_location,
+    OBJECT_OT_bottom_selected_location,
 )
 
 
