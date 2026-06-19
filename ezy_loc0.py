@@ -43,7 +43,7 @@ class OBJECT_OT_zero_selected_location(bpy.types.Operator):
     """Sets selected objects' locations to zero."""
 
     bl_idname = "object.zero_selected_location"
-    bl_label = "EZY loc0"
+    bl_label = "xyz0"
     bl_options = {"REGISTER", "UNDO"}
 
     @classmethod
@@ -79,7 +79,7 @@ def draw_tool_header_button(self, context):
     row = layout.row()
     row.operator(
         OBJECT_OT_zero_selected_location.bl_idname,
-        text="EZY loc0",
+        text="xyz0",
         icon="FILE_REFRESH",
     )
 
