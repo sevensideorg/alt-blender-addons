@@ -11,7 +11,7 @@ ALT Tech の Blender 用アドオン集です。
 - `EZY Tex Save`  
   Image Editor で開いている画像を、オブジェクト名ベースで保存します。
 
-- `Quik Pivot`  
+- `EZY Quik Pivot`  
   すばやくピボットを調整できます。
 
 - `EZY loc0`  

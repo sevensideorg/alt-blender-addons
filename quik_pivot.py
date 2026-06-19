@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 bl_info = {
-    "name": "Quik Pivot",
+    "name": "EZY Quik Pivot",
     "author": "ALT Tech",
     "license": "MIT",
     "version": (1, 5),
