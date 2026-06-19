@@ -3,7 +3,7 @@ bl_info = {
     "name": "EZY loc0",
     "author": "ALT Tech",
     "license": "MIT",
-    "version": (1, 3, 0),
+    "version": (1, 3, 1),
     "blender": (4, 5, 0),
     "location": "View3D > Tool Header (near Options)",
     "description": "Zero the location of selected objects.",
@@ -75,6 +75,18 @@ def apply_origin_to_cursor():
     return bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
 
 
+def can_apply_all_transforms():
+    return bpy.ops.object.transform_apply.poll()
+
+
+def apply_all_transforms():
+    return bpy.ops.object.transform_apply(
+        location=True,
+        rotation=True,
+        scale=True,
+    )
+
+
 def deselect_current_objects(context):
     for obj in list(getattr(context, "selected_objects", []) or []):
         try:
@@ -136,13 +148,23 @@ def bottom_and_zero_selected_object_locations(context, selected_objects):
             should_restore_mode = True
 
         for obj in selected_objects:
-            bottom_center = get_object_bottom_center_world_location(obj)
-            if bottom_center is None:
-                failed_objects.append((obj.name, "No bounding box found."))
-                continue
-
             try:
                 set_single_active_object(context, obj)
+
+                if not can_apply_all_transforms():
+                    failed_objects.append((obj.name, "Unable to apply all transforms."))
+                    continue
+
+                transform_result = apply_all_transforms()
+                if not is_operator_finished(transform_result):
+                    failed_objects.append((obj.name, "Failed to apply all transforms."))
+                    continue
+
+                bottom_center = get_object_bottom_center_world_location(obj)
+                if bottom_center is None:
+                    failed_objects.append((obj.name, "No bounding box found."))
+                    continue
+
                 cursor.location = bottom_center
 
                 if not can_apply_origin_to_cursor():
@@ -209,7 +231,7 @@ class OBJECT_OT_zero_selected_location(bpy.types.Operator):
 
 
 class OBJECT_OT_bottom_selected_location(bpy.types.Operator):
-    """Sets selected objects' pivot to the bottom and zeroes Z."""
+    """Applies transforms, then sets selected objects' pivot to bottom and zeroes Z."""
 
     bl_idname = "object.bottom_selected_location"
     bl_label = "btm"
