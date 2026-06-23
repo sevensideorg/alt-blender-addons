@@ -3,7 +3,7 @@ bl_info = {
     "name": "EZY Quik Expoter",
     "author": "ALT Tech",
     "license": "MIT",
-    "version": (1, 8, 1),
+    "version": (1, 8, 2),
     "blender": (4, 5, 0),
     "location": "View3D > Sidebar > Quik Exporter",
     "description": "Export collection or single-object textures and models",
@@ -73,6 +73,7 @@ FBX_PATH_MODE = "AUTO"
 REACHABLE_OUTPUT_NODE_TYPES = {"OUTPUT_MATERIAL", "GROUP_OUTPUT"}
 EXPORTED_IMAGE_MARKER_KEY = "_collection_texture_batch_save_exported"
 EXPORTED_IMAGE_OUTPUT_PATH_KEY = "_collection_texture_batch_save_output_path"
+EXPORTED_IMAGE_SOURCE_BASE_NAME_KEY = "_collection_texture_batch_save_source_base_name"
 EXPORTED_IMAGE_REPORT_LIMIT = 3
 KNOWN_IMAGE_EXTENSIONS = {
     ".bmp",
@@ -173,9 +174,28 @@ def resolve_image_source_path(image):
     return bpy.path.abspath(raw_path)
 
 
+def stored_original_image_base_name(image):
+    if image is None:
+        return ""
+
+    try:
+        stored_name = image.get(EXPORTED_IMAGE_SOURCE_BASE_NAME_KEY, "")
+    except Exception:
+        return ""
+
+    if not stored_name:
+        return ""
+
+    return sanitize_filename(strip_known_image_extension(str(stored_name)))
+
+
 def base_name_for_image(image):
     if image is None:
         return ""
+
+    stored_base_name = stored_original_image_base_name(image)
+    if stored_base_name:
+        return stored_base_name
 
     if image.source == "TILED":
         # UDIM file paths need a template token, so keep the base name simple.
@@ -193,6 +213,17 @@ def base_name_for_image(image):
         return sanitize_filename(bpy.path.display_name_from_filepath(source_path))
 
     return sanitize_filename(strip_known_image_extension(image.name))
+
+
+def strip_repeated_object_label(texture_label, object_label):
+    if not texture_label or not object_label:
+        return texture_label
+
+    prefix = f"{object_label}__"
+    if texture_label.startswith(prefix):
+        return texture_label[len(prefix):] or texture_label
+
+    return texture_label
 
 
 def base_name_for_references(references):
@@ -220,7 +251,10 @@ def base_name_for_references(references):
         )
 
     object_label = "__".join(sanitized_object_names)
-    texture_label = base_name_for_image(references[0].image) if references else ""
+    image = references[0].image if references else None
+    texture_label = base_name_for_image(image) if image else ""
+    if image is not None and is_tool_exported_image(image) and not stored_original_image_base_name(image):
+        texture_label = strip_repeated_object_label(texture_label, object_label)
 
     if object_label and texture_label:
         return f"{object_label}__{texture_label}"
@@ -248,13 +282,15 @@ def is_tool_exported_image(image):
         return False
 
 
-def mark_image_as_tool_exported(image, output_path):
+def mark_image_as_tool_exported(image, output_path, source_base_name=""):
     if image is None:
         return
 
     try:
         image[EXPORTED_IMAGE_MARKER_KEY] = True
-        image[EXPORTED_IMAGE_OUTPUT_PATH_KEY] = output_path
+        image[EXPORTED_IMAGE_OUTPUT_PATH_KEY] = bpy.path.abspath(output_path)
+        if source_base_name:
+            image[EXPORTED_IMAGE_SOURCE_BASE_NAME_KEY] = source_base_name
     except Exception:
         pass
 
@@ -441,6 +477,59 @@ def normalize_output_filepath(filepath):
     return os.path.normcase(os.path.abspath(filepath))
 
 
+def marked_image_output_path(image):
+    if image is None:
+        return ""
+
+    try:
+        output_path = image.get(EXPORTED_IMAGE_OUTPUT_PATH_KEY, "")
+    except Exception:
+        return ""
+
+    if not output_path:
+        return ""
+
+    return bpy.path.abspath(output_path)
+
+
+def is_same_output_directory(filepath, output_directory):
+    if not filepath or not output_directory:
+        return False
+
+    return normalize_output_filepath(os.path.dirname(filepath)) == normalize_output_filepath(
+        output_directory
+    )
+
+
+def is_reusable_exported_image(image, output_directory):
+    if not is_tool_exported_image(image):
+        return False
+
+    output_path = marked_image_output_path(image)
+    if not output_path or not os.path.isfile(output_path):
+        return False
+
+    return is_same_output_directory(output_path, output_directory)
+
+
+def collect_reusable_exported_images(images, output_directory):
+    exported_images = []
+    seen_image_keys = set()
+
+    for image in images:
+        if not is_reusable_exported_image(image, output_directory):
+            continue
+
+        image_key = datablock_key(image)
+        if image_key in seen_image_keys:
+            continue
+
+        seen_image_keys.add(image_key)
+        exported_images.append(image)
+
+    return exported_images
+
+
 class OutputPathAllocator:
     def __init__(self, output_directory):
         self.output_directory = output_directory
@@ -452,6 +541,10 @@ class OutputPathAllocator:
     def _reserve(self, filepath):
         self.reserved_paths.add(normalize_output_filepath(filepath))
         return filepath
+
+    def _reserve_many(self, filepaths):
+        for filepath in filepaths:
+            self.reserved_paths.add(normalize_output_filepath(filepath))
 
     def _udim_pattern(self, filepath):
         root, suffix = filepath.split(".<UDIM>", 1)
@@ -473,6 +566,26 @@ class OutputPathAllocator:
             candidate = f"{root}_{index:03d}{ext}"
             if not self._is_taken(candidate):
                 return self._reserve(candidate)
+            index += 1
+
+    def allocate_with_related_extensions(self, filepath, related_extensions):
+        root, ext = os.path.splitext(filepath)
+        index = 0
+
+        while True:
+            suffix = "" if index == 0 else f"_{index:03d}"
+            candidate = f"{root}{suffix}{ext}"
+            candidate_root, _ = os.path.splitext(candidate)
+            related_paths = tuple(
+                f"{candidate_root}{related_extension}"
+                for related_extension in related_extensions
+            )
+            candidate_paths = (candidate,) + related_paths
+
+            if not any(self._is_taken(candidate_path) for candidate_path in candidate_paths):
+                self._reserve_many(candidate_paths)
+                return candidate
+
             index += 1
 
     def allocate_tiled(self, filepath):
@@ -842,12 +955,12 @@ def collect_exported_images_from_references(references):
     return collect_tool_exported_images(reference.image for reference in references)
 
 
-def split_references_by_export_state(references):
+def split_references_by_export_state(references, output_directory):
     pending_references = []
     exported_references = []
 
     for reference in references:
-        if is_tool_exported_image(reference.image):
+        if is_reusable_exported_image(reference.image, output_directory):
             exported_references.append(reference)
             continue
 
@@ -887,7 +1000,11 @@ def build_model_output_path(target, output_directory, model_export_format, alloc
         raise RuntimeError(f"Unsupported model export format: {model_export_format}")
 
     base_name = target_export_base_name(target)
-    return allocator.allocate_regular(os.path.join(output_directory, f"{base_name}{extension}"))
+    filepath = os.path.join(output_directory, f"{base_name}{extension}")
+    if model_export_format == MODEL_EXPORT_FORMAT_GLTF:
+        return allocator.allocate_with_related_extensions(filepath, (".bin",))
+
+    return allocator.allocate_regular(filepath)
 
 
 def build_export_jobs(references, output_directory, max_dimension):
@@ -998,11 +1115,16 @@ def select_export_objects(context, export_objects):
         pass
 
 
+def ensure_export_operator_finished(result, label):
+    if result is None or "FINISHED" not in result:
+        raise RuntimeError(f"{label} export did not finish")
+
+
 def export_fbx_model(output_path):
     if not hasattr(bpy.ops.export_scene, "fbx"):
         raise RuntimeError("FBX exporter is unavailable")
 
-    bpy.ops.export_scene.fbx(
+    result = bpy.ops.export_scene.fbx(
         filepath=output_path,
         use_selection=True,
         bake_anim=False,
@@ -1010,13 +1132,14 @@ def export_fbx_model(output_path):
         axis_forward="-Z",
         axis_up="Y",
     )
+    ensure_export_operator_finished(result, "FBX")
 
 
 def export_gltf_model(output_path):
     if not hasattr(bpy.ops.export_scene, "gltf"):
         raise RuntimeError("glTF exporter is unavailable")
 
-    bpy.ops.export_scene.gltf(
+    result = bpy.ops.export_scene.gltf(
         filepath=output_path,
         export_format="GLTF_SEPARATE",
         use_selection=True,
@@ -1028,6 +1151,7 @@ def export_gltf_model(output_path):
         export_keep_originals=True,
         will_save_settings=False,
     )
+    ensure_export_operator_finished(result, "glTF")
 
 
 def export_selected_model(output_path, model_export_format):
@@ -1092,7 +1216,11 @@ def load_exported_image(output_path, source_image):
         except Exception:
             pass
 
-    mark_image_as_tool_exported(loaded_image, output_path)
+    mark_image_as_tool_exported(
+        loaded_image,
+        output_path,
+        source_base_name=base_name_for_image(source_image),
+    )
 
     return loaded_image
 
@@ -1278,7 +1406,10 @@ def run_scene_batch_save(context, include_model, target_kind=TARGET_COLLECTION):
         references = collect_collection_image_references(target)
         model_objects = collect_collection_model_export_objects(target) if include_model else []
 
-    pending_references, exported_references = split_references_by_export_state(references)
+    pending_references, exported_references = split_references_by_export_state(
+        references,
+        output_directory,
+    )
     reused_images = collect_exported_images_from_references(exported_references)
 
     if include_model:
@@ -1445,15 +1576,20 @@ class TEXTURE_PT_scene_batch_save(Panel):
         layout = self.layout
         wm = context.window_manager
         scene = context.scene
+        directory = wm.scene_texture_batch_save_directory
+        output_directory = bpy.path.abspath(directory) if directory else ""
 
         active_object = get_active_object(context)
         target_collection = resolve_target_collection(context)
         images = collect_collection_images(target_collection)
         model_objects = collect_collection_model_export_objects(target_collection)
-        exported_images = collect_tool_exported_images(images)
+        exported_images = collect_reusable_exported_images(images, output_directory)
         pending_image_count = max(0, len(images) - len(exported_images))
         single_images = collect_object_images(active_object)
-        single_exported_images = collect_tool_exported_images(single_images)
+        single_exported_images = collect_reusable_exported_images(
+            single_images,
+            output_directory,
+        )
         single_pending_image_count = max(0, len(single_images) - len(single_exported_images))
         single_model_objects = collect_object_model_export_objects(active_object)
         layout.prop(scene, "scene_texture_batch_save_collection", text="Collection")
