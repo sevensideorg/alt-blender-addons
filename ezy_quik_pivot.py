@@ -3,7 +3,7 @@ bl_info = {
     "name": "EZY Quik Pivot",
     "author": "ALT Tech",
     "license": "MIT",
-    "version": (1, 5),
+    "version": (1, 5, 1),
     "blender": (4, 2, 0),
     "location": "View3D > Tool Header (near Options) & Shortcut",
     "description": "Simply Quick Pivot Tool.",
@@ -88,7 +88,9 @@ def zero_object_location(obj):
 
 
 def get_object_bottom_center_world_location(obj):
-    if not obj or not hasattr(obj, "bound_box") or not obj.bound_box:
+    if obj is None or obj.type not in {"MESH", "CURVE", "SURFACE", "FONT", "META", "ARMATURE", "LATTICE"}:
+        return None
+    if not obj.bound_box or all(tuple(corner) == (-1.0, -1.0, -1.0) for corner in obj.bound_box):
         return None
 
     world_corners = [obj.matrix_world @ Vector(corner) for corner in obj.bound_box]
