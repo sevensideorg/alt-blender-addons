@@ -3,7 +3,7 @@ bl_info = {
     "name": "EZY Tex Save",
     "author": "ALT Tech",
     "license": "MIT",
-    "version": (1, 3, 0),
+    "version": (1, 3, 1),
     "blender": (4, 5, 0),
     "location": "Image Editor > Sidebar > Quick Save",
     "description": "Save the image currently shown in the Image Editor with per-object names",
@@ -13,6 +13,7 @@ bl_info = {
 import bpy
 import os
 import tempfile
+import shutil
 from dataclasses import dataclass
 from bpy.props import EnumProperty, IntProperty, StringProperty
 from bpy.types import Operator, Panel
@@ -195,6 +196,30 @@ def build_output_path(image, directory, custom_name, file_format):
     )
 
 
+def validate_image_file(path, file_format, expected_size=None, max_dimension=None):
+    # Blender can report a successful save after a short write. Check the
+    # on-disk container and read the saved image through a fresh datablock.
+    signature, trailer = {
+        "PNG": (b"\x89PNG\r\n\x1a\n", b"\x00\x00\x00\x00IEND\xaeB\x60\x82"),
+        "JPEG": (b"\xff\xd8", b"\xff\xd9"),
+    }[file_format]
+    with open(path, "rb") as stream:
+        if stream.read(len(signature)) != signature:
+            raise RuntimeError(f"Invalid {file_format} file: {os.path.basename(path)}")
+        stream.seek(-len(trailer), os.SEEK_END)
+        if stream.read() != trailer:
+            raise RuntimeError(f"Incomplete {file_format} file: {os.path.basename(path)}")
+    probe = bpy.data.images.load(path, check_existing=False)
+    try:
+        size = tuple(probe.size)
+        if (min(size) <= 0 or probe.file_format != file_format
+                or (expected_size is not None and size != expected_size)
+                or (max_dimension is not None and max(size) > max_dimension)):
+            raise RuntimeError(f"Invalid {file_format} dimensions {size}: {os.path.basename(path)}")
+    finally:
+        bpy.data.images.remove(probe)
+
+
 class IMAGE_OT_quick_save(Operator):
     bl_idname = "image.quick_save"
     bl_label = "Save Texture"
@@ -373,13 +398,16 @@ class IMAGE_OT_quick_save(Operator):
             if longest_edge_target is not None:
                 width, height = cls._scaled_size(temp_image.size, longest_edge_target)
                 temp_image.scale(width, height)
-            temp_image.filepath_raw = target_path
-            temp_image.file_format = export_format
-            temp_image.save(
-                filepath=target_path,
-                quality=jpeg_quality if export_format == "JPEG" else 0,
-                save_copy=True,
-            )
+            # Keep the existing texture in place until the replacement is complete.
+            with tempfile.TemporaryDirectory(dir=os.path.dirname(os.path.abspath(target_path))) as staging:
+                staged = os.path.join(staging, os.path.basename(target_path))
+                temp_image.file_format = export_format
+                temp_image.save(filepath=staged, quality=jpeg_quality if export_format == "JPEG" else 0,
+                                save_copy=True)
+                validate_image_file(staged, export_format, tuple(temp_image.size))
+                if os.path.isfile(target_path):
+                    shutil.copymode(target_path, staged)
+                os.replace(staged, target_path)
         finally:
             cls._remove_image_if_exists(temp_image)
 

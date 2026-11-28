@@ -123,6 +123,18 @@ try:
         decoded = bpy.data.images.load(str(invalid_output / "test.1001.png"), check_existing=False)
         assert tuple(decoded.pixels[:3]) == (1, 0, 0)
         bpy.data.images.remove(decoded)
+        def truncated_success(*args, **kwargs):
+            job = json.loads(kwargs["input"])
+            Path(job["destination"]).touch()
+            return SimpleNamespace(returncode=0, stdout=json.dumps(
+                dict(version=1, format="PNG", width=8, height=8)), stderr="")
+
+        with patch.object(exporter.subprocess, "run", side_effect=truncated_success):
+            exporter.publish_texture(image, str(output / "recover.<UDIM>.png"), analysis)
+        for number, expected in ((1001, (1, 0, 0)), (1002, (0, 1, 0))):
+            decoded = bpy.data.images.load(str(output / f"recover.{number}.png"), check_existing=False)
+            assert tuple(decoded.size) == (8, 8) and tuple(decoded.pixels[:3]) == expected
+            bpy.data.images.remove(decoded)
         assert image.source == "TILED" and not image.is_dirty
 finally:
     exporter.unregister()

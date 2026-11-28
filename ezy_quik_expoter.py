@@ -3,13 +3,14 @@ bl_info = {
     "name": "EZY Quik Expoter",
     "author": "ALT Tech",
     "license": "MIT",
-    "version": (1, 11, 0),
+    "version": (1, 11, 1),
     "blender": (4, 5, 0),
     "location": "View3D > Sidebar > Quik Exporter",
     "description": "Export collection or single-object textures and models",
     "category": "Image",
 }
 
+import filecmp
 import glob
 import os
 import re
@@ -21,7 +22,9 @@ import zlib
 import shutil
 from contextlib import ExitStack
 from itertools import chain
-from tempfile import TemporaryDirectory
+from pathlib import Path
+from tempfile import NamedTemporaryFile, TemporaryDirectory
+from urllib.parse import quote, unquote
 
 import numpy as np
 from dataclasses import dataclass
@@ -333,6 +336,10 @@ def target_export_size(image, max_dimension):
     except Exception:
         return 0, 0, False
 
+    return scaled_size(width, height, max_dimension)
+
+
+def scaled_size(width, height, max_dimension):
     if width <= 0 or height <= 0:
         return 0, 0, False
 
@@ -879,6 +886,82 @@ def export_selected_model(output_path, model_export_format, has_udim=False):
     raise RuntimeError(f"Unsupported model export format: {model_export_format}")
 
 
+def publish_new_files(files, *, use_creation_mode=False):
+    # Exclusive creation protects other exporters. Roll back only files this
+    # operation reserved. Callers put the model last, after its dependencies.
+    with ExitStack() as rollback:
+        for staged, destination in files:
+            with open(destination, "xb"):
+                pass
+            rollback.callback(os.remove, destination)
+            if use_creation_mode:
+                shutil.copymode(destination, staged)
+            os.replace(staged, destination)
+        rollback.pop_all()
+
+
+def staged_gltf_files(staged, destination):
+    with staged.open(encoding="utf-8") as stream:
+        model = json.load(stream)
+    directory = destination.parent
+    allocator = OutputPathAllocator(str(directory))
+    files = []
+    relocated = {}
+    for entry in model.get("buffers", []) + model.get("images", []):
+        uri = entry.get("uri", "")
+        if not uri or uri.startswith("data:"):
+            continue
+        source = (staged.parent / unquote(uri)).resolve()
+        if not source.is_file() or source.stat().st_size == 0:
+            raise RuntimeError(f"Missing glTF resource: {uri}")
+        if "byteLength" in entry and source.stat().st_size != entry["byteLength"]:
+            raise RuntimeError(f"Incomplete glTF buffer: {uri}")
+        if source not in relocated:
+            if source.is_relative_to(staged.parent):
+                candidate = directory / source.name
+                if entry.get("mimeType") in {"image/png", "image/jpeg"}:
+                    fmt = "PNG" if entry["mimeType"] == "image/png" else "JPEG"
+                    validate_image_file(str(source), fmt)
+                if candidate.is_file() and filecmp.cmp(source, candidate, shallow=False):
+                    final = candidate
+                else:
+                    final = Path(allocator.allocate_regular(str(candidate)))
+                    files.append((source, final))
+            elif source.is_relative_to(directory):
+                final = source  # A texture already published by this operator.
+            else:
+                raise RuntimeError(f"glTF resource outside the export directory: {uri}")
+            relocated[source] = quote(final.relative_to(directory).as_posix())
+        entry["uri"] = relocated[source]
+    with staged.open("w", encoding="utf-8") as stream:
+        json.dump(model, stream, ensure_ascii=False, separators=(",", ":"))
+    return [*files, (staged, destination)]
+
+
+def stage_and_publish_model(output_path, model_export_format, has_udim):
+    destination = Path(output_path).resolve()
+    if model_export_format == MODEL_EXPORT_FORMAT_FBX:
+        # FBX bakes both absolute and relative texture paths. Its temporary
+        # file must be in the final directory for both forms to stay valid.
+        with NamedTemporaryFile(dir=destination.parent, prefix=".ezy-", suffix=".fbx", delete=False) as temp:
+            staged = Path(temp.name)
+        try:
+            export_selected_model(str(staged), model_export_format, has_udim=has_udim)
+            with staged.open("rb") as stream:
+                stream.seek(-16, os.SEEK_END)
+                if stream.read() != bytes.fromhex("f85a8c6adef5d97eece90ce3758f290b"):
+                    raise RuntimeError("Incomplete FBX file")
+            # NamedTemporaryFile starts owner-only. Publish with normal export permissions.
+            publish_new_files([(staged, destination)], use_creation_mode=True)
+        finally:
+            staged.unlink(missing_ok=True)
+    else:
+        with TemporaryDirectory(dir=destination.parent) as directory:
+            staged = Path(directory) / destination.name
+            export_selected_model(str(staged), model_export_format, has_udim=has_udim)
+            publish_new_files(staged_gltf_files(staged, destination))
+
+
 def export_target_model(
     context, target, export_objects, output_directory, model_export_format, has_udim=False
 ):
@@ -899,7 +982,7 @@ def export_target_model(
     active_object = context.view_layer.objects.active
     try:
         select_export_objects(context, export_objects)
-        export_selected_model(output_path, model_export_format, has_udim=has_udim)
+        stage_and_publish_model(output_path, model_export_format, has_udim)
     finally:
         for obj in context.selected_objects:
             obj.select_set(False)
@@ -935,12 +1018,38 @@ def bind_exported_image(stack, refs, output_path):
         stack.callback(setattr, node, "image", previous)
 
 
+def validate_image_file(path, file_format, expected_size=None, max_dimension=None):
+    # Blender can report a successful save after a short write. Check the
+    # on-disk container and read the saved image through a fresh datablock.
+    signature, trailer = {
+        "PNG": (b"\x89PNG\r\n\x1a\n", b"\x00\x00\x00\x00IEND\xaeB\x60\x82"),
+        "JPEG": (b"\xff\xd8", b"\xff\xd9"),
+    }[file_format]
+    with open(path, "rb") as stream:
+        if stream.read(len(signature)) != signature:
+            raise RuntimeError(f"Invalid {file_format} file: {os.path.basename(path)}")
+        stream.seek(-len(trailer), os.SEEK_END)
+        if stream.read() != trailer:
+            raise RuntimeError(f"Incomplete {file_format} file: {os.path.basename(path)}")
+    probe = bpy.data.images.load(path, check_existing=False)
+    try:
+        size = tuple(probe.size)
+        if (min(size) <= 0 or probe.file_format != file_format
+                or (expected_size is not None and size != expected_size)
+                or (max_dimension is not None and max(size) > max_dimension)):
+            raise RuntimeError(f"Invalid {file_format} dimensions {size}: {os.path.basename(path)}")
+    finally:
+        bpy.data.images.remove(probe)
+
+
 def save_image_copy(image, path, file_format):
     original_format = image.file_format
     try:
         image.file_format = file_format
         options = dict(filepath=path, quality=JPEG_QUALITY if file_format == "JPEG" else 0)
         image.save(**options, save_copy=True)
+        if file_format in {"PNG", "JPEG"} and image.source != "TILED":
+            validate_image_file(path, file_format, tuple(image.size))
     finally:
         image.file_format = original_format
 
@@ -971,6 +1080,19 @@ def texture_worker_path():
 def texture_backend_key():
     path = texture_worker_path()
     return ("GO", path, file_stamp(path)) if path else ("BLENDER",)
+
+
+def worker_expected_size(image, source, maximum):
+    header = png_metadata(source)
+    if header:
+        return scaled_size(header[0], header[1], maximum)[:2]
+    if image.source != "TILED":
+        return target_export_size(image, maximum)[:2]
+    tile = bpy.data.images.load(source, check_existing=False)
+    try:
+        return target_export_size(tile, maximum)[:2]
+    finally:
+        bpy.data.images.remove(tile)
 
 
 def try_worker_resize(image, output_path, analysis):
@@ -1004,6 +1126,10 @@ def try_worker_resize(image, output_path, analysis):
             if (not os.path.isfile(destination) or min(result["width"], result["height"]) <= 0
                     or max(result["width"], result["height"]) > analysis.max_dimension):
                 raise RuntimeError("worker returned invalid output")
+            expected = worker_expected_size(image, source, analysis.max_dimension)
+            if (result["width"], result["height"]) != expected:
+                raise RuntimeError("worker returned unexpected dimensions")
+            validate_image_file(destination, analysis.export_format, expected)
         succeeded = True
         return True
     except (OSError, RuntimeError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired) as exc:
@@ -1051,6 +1177,7 @@ def export_image(image, output_path, analysis):
         if not os.path.isfile(analysis.source_path):
             raise RuntimeError(f"Source file not found: {analysis.source_path}")
         shutil.copy2(analysis.source_path, output_path)
+        validate_image_file(output_path, analysis.export_format, max_dimension=analysis.max_dimension)
         return
 
     if image.source in SKIPPED_IMAGE_SOURCES:
@@ -1067,21 +1194,14 @@ def export_image(image, output_path, analysis):
 
 
 def publish_texture(image, path, analysis):
-    # Stage on the destination filesystem. Reserve every final tile exclusively
-    # before publishing, so a failed or concurrent export cannot clobber a file.
+    # Validate every tile in staging before publishing the set.
     directory = os.path.dirname(path)
-    with TemporaryDirectory(dir=directory) as staging, ExitStack() as rollback:
+    with TemporaryDirectory(dir=directory) as staging:
         staged = os.path.join(staging, os.path.basename(path))
         export_image(image, staged, analysis)
         numbers = [tile.number for tile in image.tiles] if image.source == "TILED" else [0]
-        for number in numbers:
-            destination = path.replace("<UDIM>", str(number))
-            with open(destination, "xb"):
-                pass
-            rollback.callback(os.remove, destination)
-        for number in numbers:
-            os.replace(staged.replace("<UDIM>", str(number)), path.replace("<UDIM>", str(number)))
-        rollback.pop_all()
+        publish_new_files([(staged.replace("<UDIM>", str(number)), path.replace("<UDIM>", str(number)))
+                           for number in numbers])
 
 
 def build_export_summary(saved_count, target_name, model_output_path):
@@ -1170,6 +1290,7 @@ def run_scene_batch_save(context, include_model, target_kind=TARGET_COLLECTION):
                     and os.path.isfile(analysis.source_path)
                     and normalize_output_filepath(os.path.dirname(analysis.source_path))
                     == normalize_output_filepath(output_directory)):
+                validate_image_file(analysis.source_path, analysis.export_format, max_dimension=max_dimension)
                 outputs.append((refs, analysis.source_path))
                 reused += 1
                 continue
