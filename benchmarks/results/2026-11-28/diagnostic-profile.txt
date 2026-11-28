@@ -1,0 +1,14 @@
+Additional diagnostic, excluded from the 54-run statistics.
+1,000 linked cubes, shared8k, FBX, Blender 4.5.3, threads=4.
+Sat Nov 28 07:30:13 2026    /workspace/benchmark-results/diagnostic-profile.pstats
+
+         956555 function calls (894634 primitive calls) in 4.322 seconds
+
+   Ordered by: cumulative time
+   List reduced from 849 to 4 due to restriction <'cache_identity|save_resized|export_target_model|run_scene_batch_save'>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    4.322    4.322 /workspace/alt-blender-addons/ezy_quik_expoter.py:985(run_scene_batch_save)
+        1    0.378    0.378    2.422    2.422 /workspace/alt-blender-addons/ezy_quik_expoter.py:906(save_resized_image_copy)
+        1    1.512    1.512    1.512    1.512 /workspace/alt-blender-addons/ezy_quik_expoter.py:424(cache_identity)
+        1    0.002    0.002    0.375    0.375 /workspace/alt-blender-addons/ezy_quik_expoter.py:842(export_target_model)
