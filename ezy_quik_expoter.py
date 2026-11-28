@@ -3,7 +3,7 @@ bl_info = {
     "name": "EZY Quik Expoter",
     "author": "ALT Tech",
     "license": "MIT",
-    "version": (1, 9, 1),
+    "version": (1, 10, 0),
     "blender": (4, 5, 0),
     "location": "View3D > Sidebar > Quik Exporter",
     "description": "Export collection or single-object textures and models",
@@ -13,6 +13,11 @@ bl_info = {
 import glob
 import os
 import re
+import json
+import platform
+import struct
+import subprocess
+import zlib
 import shutil
 from contextlib import ExitStack
 from tempfile import TemporaryDirectory
@@ -343,10 +348,42 @@ def target_export_size(image, max_dimension):
     return export_width, export_height, True
 
 
+def png_header_size(path):
+    """Read only a validated 8-bit RGB/RGBA PNG header, without decoding pixels."""
+    try:
+        with open(path, "rb") as stream:
+            header = stream.read(33)
+        if (len(header) != 33 or header[:8] != b"\x89PNG\r\n\x1a\n"
+                or header[8:16] != b"\x00\x00\x00\x0dIHDR"
+                or zlib.crc32(header[12:29]) != struct.unpack(">I", header[29:33])[0]
+                or header[24] != 8 or header[25] not in {2, 6}):
+            return None
+        width, height = struct.unpack(">II", header[16:24])
+        if width > 0 and height > 0:
+            return width, height, header[25]
+    except OSError:
+        pass
+    return None
+
+
+def clean_file_image(image):
+    return image.source in {"FILE", "TILED"} and not image.is_dirty and not image.packed_files
+
+
 def analyze_image_export(image, max_dimension):
-    export_format = export_format_for_image(image)
     source_path = resolve_image_source_path(image)
-    _, _, needs_resize = target_export_size(image, max_dimension)
+    header = png_header_size(source_path) if clean_file_image(image) else None
+    if image.source == "TILED":
+        export_format, needs_resize = DATA_EXPORT_FORMAT, True
+    elif header and header[0] * header[1] > 4 * 1024 * 1024:
+        # Large RGBA PNGs already use the lossless fallback. RGB has no alpha.
+        export_format = COLOR_EXPORT_FORMAT if header[2] == 2 else DATA_EXPORT_FORMAT
+        if image.colorspace_settings.is_data:
+            export_format = DATA_EXPORT_FORMAT
+        needs_resize = max(header[:2]) > max_dimension > 0
+    else:
+        export_format = export_format_for_image(image)
+        _, _, needs_resize = target_export_size(image, max_dimension)
     return ImageExportAnalysis(
         export_format=export_format,
         extension=EXPORT_FORMAT_EXTENSIONS.get(export_format, ".png"),
@@ -429,7 +466,7 @@ def cache_identity(image, directory, basename, max_dimension):
     if stamp is None:
         return None
     return (normalize_output_filepath(directory), basename, source, stamp, max_dimension,
-            image.colorspace_settings.name, image.alpha_mode, tuple(image.size))
+            image.colorspace_settings.name, image.alpha_mode, texture_backend_key())
 
 
 class OutputPathAllocator:
@@ -777,11 +814,14 @@ def iter_texture_groups(references):
 
 def select_export_objects(context, export_objects):
     view_layer = context.view_layer
+    available = set(view_layer.objects)
+    # Validate before changing selection; RNA name lookup is linear in large layers.
+    for obj in export_objects:
+        if obj not in available or not obj.visible_get(view_layer=view_layer):
+            raise RuntimeError(f"Object is unavailable in the active view layer: {obj.name}")
     for obj in context.selected_objects:
         obj.select_set(False)
     for obj in export_objects:
-        if view_layer.objects.get(obj.name) != obj or not obj.visible_get(view_layer=view_layer):
-            raise RuntimeError(f"Object is unavailable in the active view layer: {obj.name}")
         obj.select_set(True)
         if not obj.select_get():
             raise RuntimeError(f"Could not select object: {obj.name}")
@@ -906,19 +946,92 @@ def save_image_copy(image, path, file_format):
         image.file_format = original_format
 
 
+def texture_worker_path():
+    override = os.environ.get("EZY_TEXTURE_WORKER")
+    if override:
+        return os.path.abspath(override)
+    addon = bpy.context.preferences.addons.get(__name__)
+    if addon is None or addon.preferences.texture_backend != "GO":
+        return ""
+    configured = addon.preferences.texture_worker
+    if configured:
+        return bpy.path.abspath(configured)
+    system = {"Linux": "linux", "Windows": "windows", "Darwin": "darwin"}.get(platform.system())
+    machine = {"x86_64": "amd64", "AMD64": "amd64", "arm64": "arm64", "aarch64": "arm64"}.get(platform.machine())
+    suffix = ".exe" if system == "windows" else ""
+    path = os.path.join(os.path.dirname(__file__), "_ezy_quik_expoter", "bin", f"{system}-{machine}", "ezy-texture-worker" + suffix)
+    # Python ZIP extraction may discard Unix executable bits.
+    if os.name != "nt" and os.path.isfile(path) and not os.access(path, os.X_OK):
+        try:
+            os.chmod(path, os.stat(path).st_mode | 0o100)
+        except OSError:
+            pass
+    return path
+
+
+def texture_backend_key():
+    path = texture_worker_path()
+    return ("GO", path, file_stamp(path)) if path else ("BLENDER",)
+
+
+def try_worker_resize(image, output_path, analysis):
+    command = texture_worker_path()
+    if not command or not clean_file_image(image) or image.alpha_mode != "STRAIGHT":
+        return False
+    if image.colorspace_settings.name not in {"sRGB", "Non-Color"}:
+        return False
+    numbers = [tile.number for tile in image.tiles] if image.source == "TILED" else [0]
+    completed = []
+    succeeded = False
+    try:
+        for number in numbers:
+            source = analysis.source_path.replace("<UDIM>", str(number))
+            destination = output_path.replace("<UDIM>", str(number))
+            stamp = os.stat(source)
+            job = dict(version=1, source=source, destination=destination,
+                       max_dimension=analysis.max_dimension, format=analysis.export_format,
+                       quality=JPEG_QUALITY, color_space=image.colorspace_settings.name,
+                       source_size=stamp.st_size, source_mtime_ns=stamp.st_mtime_ns)
+            if os.path.lexists(destination):
+                raise RuntimeError("worker destination already exists")
+            completed.append(destination)
+            process = subprocess.run([command], input=json.dumps(job), text=True,
+                                     capture_output=True, timeout=120, check=False)
+            if process.returncode != 0:
+                raise RuntimeError(process.stderr.strip() or "worker failed")
+            result = json.loads(process.stdout)
+            if result["version"] != 1 or result["format"] != analysis.export_format:
+                raise RuntimeError("worker returned an unsupported response")
+            if (not os.path.isfile(destination) or min(result["width"], result["height"]) <= 0
+                    or max(result["width"], result["height"]) > analysis.max_dimension):
+                raise RuntimeError("worker returned invalid output")
+        succeeded = True
+        return True
+    except (OSError, RuntimeError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired) as exc:
+        print(f"[EZY Quik Expoter] Go worker fallback: {exc}")
+        return False
+    finally:
+        # Roll back a partially completed tile set before the Blender fallback.
+        if not succeeded:
+            for destination in completed:
+                if os.path.isfile(destination):
+                    os.remove(destination)
+
+
 def save_resized_image_copy(image, output_path, analysis):
     # Serialize the live buffer before scaling. Image.copy() drops unsaved edits.
     # EXR keeps float values; PNG keeps byte pixels and alpha losslessly.
-    intermediate_format = "OPEN_EXR" if image.is_float else "PNG"
-    extension = ".exr" if image.is_float else ".png"
+    if try_worker_resize(image, output_path, analysis):
+        return
     with TemporaryDirectory() as directory:
         tiled = image.source == "TILED"
         source_tiles = [analysis.source_path.replace("<UDIM>", str(tile.number))
                         for tile in image.tiles] if tiled else [analysis.source_path]
-        if (image.source in {"FILE", "TILED"} and not image.is_dirty
-                and not image.packed_files and all(os.path.isfile(path) for path in source_tiles)):
+        if clean_file_image(image) and all(os.path.isfile(path) for path in source_tiles):
             template = analysis.source_path
         else:
+            intermediate_format = "OPEN_EXR" if image.is_float else "PNG"
+            extension = ".exr" if image.is_float else ".png"
             template = os.path.join(directory, ("source.<UDIM>" if tiled else "source") + extension)
             save_image_copy(image, template, intermediate_format)
         for number in ([tile.number for tile in image.tiles] if tiled else [0]):
@@ -1201,7 +1314,30 @@ class TEXTURE_PT_scene_batch_save(Panel):
         row.operator(TEXTURE_OT_single_object_batch_save.bl_idname, icon="OBJECT_DATA")
 
 
+class QuikExporterPreferences(bpy.types.AddonPreferences):
+    bl_idname = __name__
+
+    texture_backend: EnumProperty(
+        name="Texture Processing",
+        items=(("BLENDER", "Blender", "Use Blender image processing"),
+               ("GO", "Go (Experimental)", "Use the worker for supported file images")),
+        default="BLENDER",
+    )
+    texture_worker: StringProperty(
+        name="Worker Executable", subtype="FILE_PATH",
+        description="Optional override for the bundled worker", default="",
+    )
+
+    def draw(self, context):
+        self.layout.prop(self, "texture_backend")
+        if self.texture_backend == "GO":
+            self.layout.prop(self, "texture_worker")
+            self.layout.label(text="Opaque PNG/JPEG integer downscale; fast lossless PNG compression.")
+            self.layout.label(text="Unsupported images use Blender.")
+
+
 classes = (
+    QuikExporterPreferences,
     TEXTURE_OT_scene_batch_save_textures,
     TEXTURE_OT_single_object_batch_save_textures,
     TEXTURE_OT_scene_batch_save,

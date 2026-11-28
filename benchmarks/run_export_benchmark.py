@@ -43,8 +43,13 @@ def run_case(args, count, profile, fmt, repeat):
         peak = 0.0
         stage_peaks = defaultdict(float)
         active = []
+        child_pids = set()
         with log_path.open("w") as log, (work / "events.jsonl").open() as reader:
-            process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
+            environment = dict(os.environ)
+            environment.pop("EZY_TEXTURE_WORKER", None)
+            if args.backend == "GO":
+                environment["EZY_TEXTURE_WORKER"] = str(args.worker.resolve())
+            process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, env=environment)
             started = time.monotonic()
             while True:
                 for event in read_events(reader):
@@ -52,7 +57,9 @@ def run_case(args, count, profile, fmt, repeat):
                         active.append(event["stage"])
                     elif event["event"] == "end":
                         assert active.pop() == event["stage"]
-                rss = rss_mib(process.pid)
+                    elif event["event"] == "child":
+                        child_pids.add(event["pid"])
+                rss = rss_mib(process.pid) + sum(rss_mib(pid) for pid in child_pids)
                 if "export_total" in active:
                     peak = max(peak, rss)
                     for stage in active:
@@ -83,6 +90,8 @@ def main():
     parser.add_argument("--counts", type=int, nargs="+", default=[1000, 5000, 10000])
     parser.add_argument("--profiles", nargs="+", default=["shared4k", "shared8k", "udim4k"])
     parser.add_argument("--formats", nargs="+", default=["FBX", "GLTF"])
+    parser.add_argument("--backend", choices=("BLENDER", "GO"), default="BLENDER")
+    parser.add_argument("--worker", type=Path)
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--threads", type=int, default=4)
@@ -90,10 +99,14 @@ def main():
     args = parser.parse_args()
     if args.repeats < 1 or args.threads < 1 or args.timeout < 1 or any(n < 1 for n in args.counts):
         parser.error("counts, repeats, threads and timeout must be positive")
+    if args.backend == "GO" and (args.worker is None or not args.worker.is_file()):
+        parser.error("--backend GO requires an existing --worker executable")
     args.blender = args.blender.resolve()
     args.results.mkdir(parents=True, exist_ok=True)
     exporter_path = Path(__file__).resolve().parents[1] / "ezy_quik_expoter.py"
     metadata = dict(
+                    backend=args.backend, rss_scope="blender_and_workers",
+                    worker_sha256=hashlib.sha256(args.worker.read_bytes()).hexdigest() if args.backend == "GO" else None,
                     exporter_sha256=hashlib.sha256(exporter_path.read_bytes()).hexdigest(),
                     git_dirty=bool(subprocess.check_output(["git", "status", "--porcelain"], text=True)),
                     platform=platform.platform(), cpu=platform.processor(),
@@ -106,6 +119,9 @@ def main():
         previous = json.loads((args.results / "results.json").read_text())
         assert previous["metadata"]["git_commit"] == metadata["git_commit"]
         assert previous["metadata"]["threads"] == args.threads
+        assert previous["metadata"].get("backend", "BLENDER") == args.backend
+        assert previous["metadata"].get("rss_scope") == metadata["rss_scope"]
+        assert previous["metadata"].get("worker_sha256") == metadata["worker_sha256"]
         assert previous["metadata"].get("exporter_sha256") == metadata["exporter_sha256"], "Exporter changed since previous run"
         results = previous["runs"]
         for result in results:
@@ -126,7 +142,7 @@ def main():
     rows = ["profile,objects,format,repeats,successes,total_median_s,total_min_s,total_max_s,peak_rss_max_mib,baseline_rss_median_mib,collection_median_s,resize_median_s,image_save_median_s,model_encoder_median_s"]
     for (profile, count, fmt), runs in groups.items():
         def median(stage):
-            return statistics.median(r["timings"][stage]["inclusive_s"] for r in runs)
+            return statistics.median(r["timings"].get(stage, {}).get("inclusive_s", 0.0) for r in runs)
         total = [r["timings"]["export_total"]["inclusive_s"] for r in runs]
         values = [profile, count, fmt, len(runs), sum(r["validated"] for r in runs), statistics.median(total), min(total), max(total),
                   max(r["export_peak_rss_mib"] for r in runs), statistics.median(r["baseline_rss_mib"] for r in runs),

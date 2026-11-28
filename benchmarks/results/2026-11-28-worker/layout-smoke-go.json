@@ -1,0 +1,143 @@
+{
+  "metadata": {
+    "backend": "GO",
+    "rss_scope": "blender_and_workers",
+    "worker_sha256": "56e5391c1b0fd7f0874cbe19d8450984f3a79cecff9d4e5fffe62cf2fcf5ea52",
+    "exporter_sha256": "1b58e51a920c4660be43c027fbc6ea0a7f89df3b84789606e2db9b549e4c616c",
+    "git_dirty": true,
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "cpu": "",
+    "logical_cpus": 5,
+    "threads": 4,
+    "sample_interval_s": 0.01,
+    "git_commit": "be370d05c7e4ee69fd34c9642fae0f8d56f1ba81",
+    "command_line": [
+      "benchmarks/run_export_benchmark.py",
+      "--blender",
+      "/tmp/blender-4.5.3-linux-x64/blender",
+      "--results",
+      "/workspace/benchmark-layout-go",
+      "--counts",
+      "1000",
+      "--profiles",
+      "shared8k",
+      "--formats",
+      "FBX",
+      "--repeats",
+      "1",
+      "--backend",
+      "GO",
+      "--worker",
+      "dist/bin/linux-amd64/ezy-texture-worker"
+    ],
+    "fixture": "Linked cubes, one material, one albedo (UDIM has two tiles)",
+    "memory_limit_bytes": "17179869184"
+  },
+  "runs": [
+    {
+      "objects": 1000,
+      "triangles": 12000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared8k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 312.57421875,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared8k-1000-FBX-0-w4qc6php/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.0028078339992134715,
+          "exclusive_s": 0.0028078339992134715,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.0008632640001451364,
+          "exclusive_s": 0.0008632640001451364,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.0010792630000651116,
+          "exclusive_s": 0.0010792630000651116,
+          "calls": 1
+        },
+        "cache_check": {
+          "inclusive_s": 9.611200039216783e-05,
+          "exclusive_s": 9.611200039216783e-05,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 7.851600003050407e-05,
+          "exclusive_s": 7.851600003050407e-05,
+          "calls": 1
+        },
+        "worker": {
+          "inclusive_s": 3.9674489310000354,
+          "exclusive_s": 3.9674489310000354,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 3.9676016460007304,
+          "exclusive_s": 0.00015271500069502508,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 3.9690219129997786,
+          "exclusive_s": 0.0014202669990481809,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0016843069997776183,
+          "exclusive_s": 0.0016843069997776183,
+          "calls": 1
+        },
+        "selection": {
+          "inclusive_s": 0.0027550570002858876,
+          "exclusive_s": 0.0027550570002858876,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.11856433399952948,
+          "exclusive_s": 0.11856433399952948,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 0.12324667600023531,
+          "exclusive_s": 0.0019272850004199427,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 4.100539557000047,
+          "exclusive_s": 0.0016616720004094532,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 1814.09765625,
+      "export_success": true,
+      "worker_counts": {
+        "succeeded": 1,
+        "fallback": 0
+      },
+      "output_mib": 12.73680305480957,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 0,
+      "export_peak_rss_mib": 591.375,
+      "stage_peak_rss_mib": {
+        "export_total": 591.375,
+        "image_collection": 312.70703125,
+        "texture_publish": 591.375,
+        "resize": 591.375,
+        "worker": 591.375,
+        "model_export": 330.859375,
+        "model_encoder": 330.859375
+      }
+    }
+  ]
+}

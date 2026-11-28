@@ -4,6 +4,7 @@ from collections import defaultdict
 from contextlib import contextmanager
 import functools
 import json
+import os
 from pathlib import Path
 import resource
 import sys
@@ -116,11 +117,20 @@ timings = defaultdict(lambda: dict(inclusive_s=0.0, exclusive_s=0.0, calls=0))
 stack = []
 exporter.register()
 image, node = fixture(args)
+original_popen = exporter.subprocess.Popen
+def tracked_popen(*args, **kwargs):
+    child = original_popen(*args, **kwargs)
+    emit("child", pid=child.pid)
+    return child
+exporter.subprocess.Popen = tracked_popen
 for name, stage in [
     ("collect_collection_image_references", "image_collection"),
     ("collect_collection_model_export_objects", "model_collection"),
     ("iter_texture_groups", "naming"),
     ("analyze_image_export", "analysis"),
+    ("cache_identity", "cache_check"),
+    ("select_export_objects", "selection"),
+    ("try_worker_resize", "worker"),
     ("publish_texture", "texture_publish"),
     ("save_resized_image_copy", "resize"),
     ("save_image_copy", "image_save"),
@@ -129,6 +139,15 @@ for name, stage in [
     ("export_selected_model", "model_encoder"),
 ]:
     instrument(name, stage)
+
+worker_counts = {"succeeded": 0, "fallback": 0}
+original_worker = exporter.try_worker_resize
+def counted_worker(*args, **kwargs):
+    result = original_worker(*args, **kwargs)
+    if os.environ.get("EZY_TEXTURE_WORKER"):
+        worker_counts["succeeded" if result else "fallback"] += 1
+    return result
+exporter.try_worker_resize = counted_worker
 
 result = {
     "objects": args.objects, "triangles": args.objects * 12,
@@ -143,6 +162,7 @@ result.update(severity=sorted(severity), status=sorted(status), message=message,
               timings=dict(timings), process_hwm_mib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024)
 success = severity == {"INFO"} and status == {"FINISHED"}
 result["export_success"] = success
+result["worker_counts"] = worker_counts
 assert node.image == image and image.size[0] == (8192 if args.profile == "shared8k" else 4096)
 output = args.work / "output"
 models = list(output.glob("*.fbx" if args.format == "FBX" else "*.gltf"))

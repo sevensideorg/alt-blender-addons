@@ -1,0 +1,29 @@
+{
+  "go_compiler": "go1.27.4",
+  "cgo_enabled": false,
+  "runtime_tested": [
+    "linux-amd64"
+  ],
+  "packages": [
+    {
+      "target": "darwin-amd64",
+      "zip_sha256": "83afc8cfe6d7249d69537a67b303cd616b7348648139ed32b6f59c3da9e2aa9b"
+    },
+    {
+      "target": "darwin-arm64",
+      "zip_sha256": "728f02288c57ed53c1a727c95fcfd2582bf5283d3c31939ed6bf5331c4369103"
+    },
+    {
+      "target": "linux-amd64",
+      "zip_sha256": "c7bba8d56fd897a1f0ad1587c4cda7c276530b74a3cc4ae6f1ff11d43e5cd437"
+    },
+    {
+      "target": "linux-arm64",
+      "zip_sha256": "217b1a24f120e5dc39796aba5c4bb47a737b0546e0734537c73b7d460a39489e"
+    },
+    {
+      "target": "windows-amd64",
+      "zip_sha256": "f3102a30304fc26250510ce82872047257b6b830b57998c7beb4c9e3e4ac749c"
+    }
+  ]
+}
