@@ -3,7 +3,7 @@ bl_info = {
     "name": "EZY Quik Expoter",
     "author": "ALT Tech",
     "license": "MIT",
-    "version": (1, 8, 2),
+    "version": (1, 10, 0),
     "blender": (4, 5, 0),
     "location": "View3D > Sidebar > Quik Exporter",
     "description": "Export collection or single-object textures and models",
@@ -13,8 +13,16 @@ bl_info = {
 import glob
 import os
 import re
+import json
+import platform
+import struct
+import subprocess
+import zlib
 import shutil
-from array import array
+from contextlib import ExitStack
+from tempfile import TemporaryDirectory
+
+import numpy as np
 from dataclasses import dataclass
 
 import bpy
@@ -72,9 +80,7 @@ GLTF_EXPORT_IMAGE_FORMAT = "AUTO"
 FBX_PATH_MODE = "AUTO"
 REACHABLE_OUTPUT_NODE_TYPES = {"OUTPUT_MATERIAL", "GROUP_OUTPUT"}
 EXPORTED_IMAGE_MARKER_KEY = "_collection_texture_batch_save_exported"
-EXPORTED_IMAGE_OUTPUT_PATH_KEY = "_collection_texture_batch_save_output_path"
 EXPORTED_IMAGE_SOURCE_BASE_NAME_KEY = "_collection_texture_batch_save_source_base_name"
-EXPORTED_IMAGE_REPORT_LIMIT = 3
 KNOWN_IMAGE_EXTENSIONS = {
     ".bmp",
     ".cin",
@@ -103,14 +109,6 @@ ALPHALESS_IMAGE_EXTENSIONS = {".jpg", ".jpeg"}
 LOSSLESS_IMAGE_FILE_FORMATS = {"HDR", "OPEN_EXR", "OPEN_EXR_MULTILAYER"}
 
 
-DEBUG_LOG = False
-
-
-def debug_log(message):
-    if DEBUG_LOG:
-        print(f"[EZY Quik Expoter] {message}")
-
-
 @dataclass(frozen=True)
 class ImageReference:
     stable_key: tuple
@@ -127,25 +125,15 @@ class ImageExportAnalysis:
     extension: str
     source_path: str
     can_copy_source: bool
-    export_width: int
-    export_height: int
+    max_dimension: int
     needs_resize: bool
-
-
-@dataclass(frozen=True)
-class ImageExportJob:
-    reference: ImageReference
-    references: tuple
-    analysis: ImageExportAnalysis
-    output_base_name: str
-    output_path: str
 
 
 def sanitize_filename(name):
     invalid_chars = '<>:"/\\|?*'
     sanitized = "".join("_" if char in invalid_chars else char for char in name).strip()
     sanitized = sanitized.rstrip(". ")
-    if sanitized.upper() in WINDOWS_RESERVED_NAMES:
+    if sanitized.partition(".")[0].rstrip(" ").upper() in WINDOWS_RESERVED_NAMES:
         sanitized = f"_{sanitized}"
     return sanitized
 
@@ -171,7 +159,7 @@ def resolve_image_source_path(image):
     raw_path = getattr(image, "filepath", "") or getattr(image, "filepath_raw", "")
     if not raw_path:
         return ""
-    return bpy.path.abspath(raw_path)
+    return bpy.path.abspath(raw_path, library=image.library)
 
 
 def stored_original_image_base_name(image):
@@ -282,50 +270,11 @@ def is_tool_exported_image(image):
         return False
 
 
-def mark_image_as_tool_exported(image, output_path, source_base_name=""):
-    if image is None:
-        return
-
-    try:
-        image[EXPORTED_IMAGE_MARKER_KEY] = True
-        image[EXPORTED_IMAGE_OUTPUT_PATH_KEY] = bpy.path.abspath(output_path)
-        if source_base_name:
-            image[EXPORTED_IMAGE_SOURCE_BASE_NAME_KEY] = source_base_name
-    except Exception:
-        pass
-
-
-def collect_tool_exported_images(images):
-    exported_images = []
-    seen_image_keys = set()
-
-    for image in images:
-        if not is_tool_exported_image(image):
-            continue
-
-        image_key = datablock_key(image)
-        if image_key in seen_image_keys:
-            continue
-
-        seen_image_keys.add(image_key)
-        exported_images.append(image)
-
-    return exported_images
-
-
-def format_reported_image_names(images, limit=EXPORTED_IMAGE_REPORT_LIMIT):
-    image_names = [image.name for image in images[:limit]]
-    remaining = len(images) - len(image_names)
-    if remaining > 0:
-        image_names.append(f"+{remaining} more")
-    return ", ".join(image_names)
-
-
 def export_format_for_image(image):
     colorspace_settings = getattr(image, "colorspace_settings", None)
     if colorspace_settings is not None and getattr(colorspace_settings, "is_data", False):
         return DATA_EXPORT_FORMAT
-    if image_requires_lossless_export(image):
+    if image.source == "TILED" or image_requires_lossless_export(image):
         return DATA_EXPORT_FORMAT
     has_transparent_pixels = image_has_transparent_pixels(image)
     if has_transparent_pixels is None:
@@ -343,7 +292,7 @@ def image_requires_lossless_export(image):
 
 
 def image_has_transparent_pixels(image):
-    if image_cannot_have_alpha(image):
+    if image_cannot_have_alpha(image) or (image.depth == 24 and not image.is_dirty):
         return False
 
     try:
@@ -355,14 +304,13 @@ def image_has_transparent_pixels(image):
     if pixel_count < 4:
         return False
 
-    buffer = array("f", [0.0]) * pixel_count
+    # Above 64 MiB keep alpha losslessly without materializing the full RGBA buffer.
+    if pixel_count > 16 * 1024 * 1024:
+        return None
+    buffer = np.empty(pixel_count, dtype=np.float32)
     pixel_values.foreach_get(buffer)
 
-    for alpha in buffer[3::4]:
-        if alpha < ALPHA_OPAQUE_THRESHOLD:
-            return True
-
-    return False
+    return buffer[3::4].min() < ALPHA_OPAQUE_THRESHOLD
 
 
 def image_cannot_have_alpha(image):
@@ -400,16 +348,43 @@ def target_export_size(image, max_dimension):
     return export_width, export_height, True
 
 
-def analyze_image_export(image, analysis_cache, max_dimension):
-    image_key = (datablock_key(image), max_dimension)
-    cached_analysis = analysis_cache.get(image_key)
-    if cached_analysis is not None:
-        return cached_analysis
+def png_header_size(path):
+    """Read only a validated 8-bit RGB/RGBA PNG header, without decoding pixels."""
+    try:
+        with open(path, "rb") as stream:
+            header = stream.read(33)
+        if (len(header) != 33 or header[:8] != b"\x89PNG\r\n\x1a\n"
+                or header[8:16] != b"\x00\x00\x00\x0dIHDR"
+                or zlib.crc32(header[12:29]) != struct.unpack(">I", header[29:33])[0]
+                or header[24] != 8 or header[25] not in {2, 6}):
+            return None
+        width, height = struct.unpack(">II", header[16:24])
+        if width > 0 and height > 0:
+            return width, height, header[25]
+    except OSError:
+        pass
+    return None
 
-    export_format = export_format_for_image(image)
+
+def clean_file_image(image):
+    return image.source in {"FILE", "TILED"} and not image.is_dirty and not image.packed_files
+
+
+def analyze_image_export(image, max_dimension):
     source_path = resolve_image_source_path(image)
-    export_width, export_height, needs_resize = target_export_size(image, max_dimension)
-    analysis = ImageExportAnalysis(
+    header = png_header_size(source_path) if clean_file_image(image) else None
+    if image.source == "TILED":
+        export_format, needs_resize = DATA_EXPORT_FORMAT, True
+    elif header and header[0] * header[1] > 4 * 1024 * 1024:
+        # Large RGBA PNGs already use the lossless fallback. RGB has no alpha.
+        export_format = COLOR_EXPORT_FORMAT if header[2] == 2 else DATA_EXPORT_FORMAT
+        if image.colorspace_settings.is_data:
+            export_format = DATA_EXPORT_FORMAT
+        needs_resize = max(header[:2]) > max_dimension > 0
+    else:
+        export_format = export_format_for_image(image)
+        _, _, needs_resize = target_export_size(image, max_dimension)
+    return ImageExportAnalysis(
         export_format=export_format,
         extension=EXPORT_FORMAT_EXTENSIONS.get(export_format, ".png"),
         source_path=source_path,
@@ -420,12 +395,9 @@ def analyze_image_export(image, analysis_cache, max_dimension):
             and not needs_resize
             and source_file_matches_export_format(source_path, export_format)
         ),
-        export_width=export_width,
-        export_height=export_height,
+        max_dimension=max_dimension,
         needs_resize=needs_resize,
     )
-    analysis_cache[image_key] = analysis
-    return analysis
 
 
 def source_file_matches_export_format(source_path, export_format):
@@ -469,65 +441,32 @@ def target_export_base_name(target):
     return base_name or "target"
 
 
-def collection_export_base_name(collection):
-    return target_export_base_name(collection)
-
-
 def normalize_output_filepath(filepath):
     return os.path.normcase(os.path.abspath(filepath))
 
 
-def marked_image_output_path(image):
-    if image is None:
-        return ""
+# Only clean, file-backed inputs can be reused across operators. Store no Blender
+# objects here: opening another .blend can invalidate every RNA handle.
+_export_cache = {}
 
+
+def file_stamp(path):
     try:
-        output_path = image.get(EXPORTED_IMAGE_OUTPUT_PATH_KEY, "")
-    except Exception:
-        return ""
-
-    if not output_path:
-        return ""
-
-    return bpy.path.abspath(output_path)
+        stat = os.stat(path)
+        return stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
+    except OSError:
+        return None
 
 
-def is_same_output_directory(filepath, output_directory):
-    if not filepath or not output_directory:
-        return False
-
-    return normalize_output_filepath(os.path.dirname(filepath)) == normalize_output_filepath(
-        output_directory
-    )
-
-
-def is_reusable_exported_image(image, output_directory):
-    if not is_tool_exported_image(image):
-        return False
-
-    output_path = marked_image_output_path(image)
-    if not output_path or not os.path.isfile(output_path):
-        return False
-
-    return is_same_output_directory(output_path, output_directory)
-
-
-def collect_reusable_exported_images(images, output_directory):
-    exported_images = []
-    seen_image_keys = set()
-
-    for image in images:
-        if not is_reusable_exported_image(image, output_directory):
-            continue
-
-        image_key = datablock_key(image)
-        if image_key in seen_image_keys:
-            continue
-
-        seen_image_keys.add(image_key)
-        exported_images.append(image)
-
-    return exported_images
+def cache_identity(image, directory, basename, max_dimension):
+    if image.source != "FILE" or image.packed_file or image.is_dirty:
+        return None
+    source = normalize_output_filepath(resolve_image_source_path(image))
+    stamp = file_stamp(source)
+    if stamp is None:
+        return None
+    return (normalize_output_filepath(directory), basename, source, stamp, max_dimension,
+            image.colorspace_settings.name, image.alpha_mode, texture_backend_key())
 
 
 class OutputPathAllocator:
@@ -705,177 +644,59 @@ def resolve_group_output_input_socket(group_tree, outer_output_socket):
     return None
 
 
-def iter_image_node_references_from_socket(
-    input_socket,
-    group_path,
-    active_tree_keys,
-    visited_node_keys,
-):
-    if input_socket is None or not getattr(input_socket, "is_linked", False):
-        return
-
-    for link in input_socket.links:
-        yield from iter_image_node_references_from_node(
-            link.from_node,
-            link.from_socket,
-            group_path,
-            active_tree_keys,
-            visited_node_keys,
-        )
-
-
-def iter_image_node_references_from_node(
-    node,
-    output_socket,
-    group_path,
-    active_tree_keys,
-    visited_node_keys,
-):
-    try:
-        node_key = node.as_pointer()
-    except ReferenceError:
-        return
-
-    if node_key in visited_node_keys:
-        return
-
-    visited_node_keys.add(node_key)
-
-    if node.type in IMAGE_NODE_TYPES:
-        image = getattr(node, "image", None)
-        if image is not None:
-            yield group_path, node, image
-        return
-
-    if node.type == "GROUP":
-        sub_tree = getattr(node, "node_tree", None)
-        if sub_tree is None:
-            return
-
-        inner_socket = resolve_group_output_input_socket(sub_tree, output_socket)
-        if inner_socket is None:
-            return
-
-        yield from iter_image_node_references(
-            sub_tree,
-            group_path + (node.name,),
-            active_tree_keys,
-            start_socket=inner_socket,
-        )
-        return
-
-    for input_socket in iter_linked_input_sockets(node):
-        yield from iter_image_node_references_from_socket(
-            input_socket,
-            group_path,
-            active_tree_keys,
-            visited_node_keys,
-        )
-
-
-def iter_image_node_references(
-    node_tree,
-    group_path=(),
-    active_tree_keys=None,
-    start_socket=None,
-):
-    if node_tree is None:
-        return
-
-    if active_tree_keys is None:
-        active_tree_keys = set()
-
-    try:
-        tree_key = node_tree.as_pointer()
-    except ReferenceError:
-        return
-
-    if tree_key in active_tree_keys:
-        return
-
-    next_active_tree_keys = set(active_tree_keys)
-    next_active_tree_keys.add(tree_key)
-
-    visited_node_keys = set()
-    if start_socket is not None:
-        for reference in iter_image_node_references_from_socket(
-            start_socket,
-            group_path,
-            next_active_tree_keys,
-            visited_node_keys,
-        ):
-            yield reference
-        return
-
-    for output_node in iter_active_output_nodes(node_tree):
-        for input_socket in iter_linked_input_sockets(output_node):
-            for reference in iter_image_node_references_from_socket(
-                input_socket,
-                group_path,
-                next_active_tree_keys,
-                visited_node_keys,
-            ):
-                yield reference
-
-
-def iter_image_nodes(node_tree):
-    for _, _, image in iter_image_node_references(node_tree):
-        yield image
-
-
-def reference_key(material, group_path, node_name):
-    return datablock_key(material), group_path, node_name
+def iter_image_node_references(node_tree):
+    # A group output maps to an internal socket; a group input leads back out
+    # to the corresponding instance. Include the instance path in the visit key.
+    pending = [((), socket) for output in iter_active_output_nodes(node_tree)
+               for socket in iter_linked_input_sockets(output)]
+    visited = set()
+    while pending:
+        parents, socket = pending.pop()
+        for link in socket.links:
+            node = link.from_node
+            output = link.from_socket
+            key = (parents, output)
+            if key in visited:
+                continue
+            visited.add(key)
+            if node.type in IMAGE_NODE_TYPES and node.image:
+                yield tuple(group.name for group in parents), node, node.image
+            if node.type == "GROUP" and node.node_tree:
+                inner = resolve_group_output_input_socket(node.node_tree, output)
+                if inner and node not in parents:
+                    pending.append((parents + (node,), inner))
+            elif node.type == "GROUP_INPUT" and parents:
+                for outer in parents[-1].inputs:
+                    if outer.identifier == output.identifier and outer.is_linked:
+                        pending.append((parents[:-1], outer))
+                        break
+            else:
+                pending.extend((parents, input_socket) for input_socket in iter_linked_input_sockets(node))
 
 
 def collect_image_references_from_objects(objects):
-    references = {}
-    reference_order = []
-
-    if objects is None:
-        return []
-
-    for obj in objects:
-        for material_slot in obj.material_slots:
-            material = material_slot.material
-            if material is None or not material.use_nodes or material.node_tree is None:
-                continue
-
-            for group_path, node, image in iter_image_node_references(material.node_tree):
-                key = reference_key(material, group_path, node.name)
-                if key not in references:
-                    references[key] = {
-                        "material": material,
-                        "group_path": group_path,
-                        "node_name": node.name,
-                        "image": image,
-                        "object_names": [],
-                    }
-                    reference_order.append(key)
-
-                object_names = references[key]["object_names"]
-                if obj.name not in object_names:
-                    object_names.append(obj.name)
+    # Traverse each shared material once, independent of the number of mesh instances.
+    materials = {}
+    for obj in objects or ():
+        for slot in obj.material_slots:
+            mat = slot.material
+            if mat and mat.use_nodes and mat.node_tree:
+                materials.setdefault(mat, set()).add(obj.name)
 
     result = []
-    for key in reference_order:
-        reference_data = references[key]
-        object_names = tuple(sorted(reference_data["object_names"], key=str.casefold))
-        stable_key = (
-            getattr(reference_data["material"], "name_full", "") or getattr(reference_data["material"], "name", ""),
-            reference_data["group_path"],
-            reference_data["node_name"],
-            object_names,
-        )
-        result.append(
-            ImageReference(
-                stable_key=stable_key,
-                object_names=object_names,
-                material=reference_data["material"],
-                group_path=reference_data["group_path"],
-                node_name=reference_data["node_name"],
-                image=reference_data["image"],
-            )
-        )
+    for material, names in materials.items():
+        object_names = tuple(sorted(names, key=str.casefold))
+        seen = set()
+        for group_path, node, image in iter_image_node_references(material.node_tree):
+            key = (group_path, node.name)
+            if key in seen:
+                continue
+            seen.add(key)
+            result.append(ImageReference(
+                stable_key=(material.name_full, *key, object_names),
+                object_names=object_names, material=material, group_path=group_path,
+                node_name=node.name, image=image,
+            ))
 
     return result
 
@@ -951,24 +772,6 @@ def collect_object_model_export_objects(obj):
     return collect_model_export_objects_from_objects((obj,))
 
 
-def collect_exported_images_from_references(references):
-    return collect_tool_exported_images(reference.image for reference in references)
-
-
-def split_references_by_export_state(references, output_directory):
-    pending_references = []
-    exported_references = []
-
-    for reference in references:
-        if is_reusable_exported_image(reference.image, output_directory):
-            exported_references.append(reference)
-            continue
-
-        pending_references.append(reference)
-
-    return pending_references, exported_references
-
-
 def group_image_references_by_image(references):
     grouped_references = {}
     reference_order = []
@@ -990,10 +793,6 @@ def group_image_references_by_image(references):
     return grouped_jobs
 
 
-def build_output_path(base_name, image, allocator, extension):
-    return allocator.allocate(base_name, image, extension)
-
-
 def build_model_output_path(target, output_directory, model_export_format, allocator):
     extension = MODEL_EXPORT_FORMAT_EXTENSIONS.get(model_export_format)
     if extension is None:
@@ -1007,112 +806,26 @@ def build_model_output_path(target, output_directory, model_export_format, alloc
     return allocator.allocate_regular(filepath)
 
 
-def build_export_jobs(references, output_directory, max_dimension):
-    analysis_cache = {}
-    jobs = []
-    allocator = OutputPathAllocator(output_directory)
-
-    for grouped_references in sorted(
-        group_image_references_by_image(references),
-        key=lambda items: (
-            base_name_for_references(items),
-            items[0].stable_key,
-        ),
-    ):
-        reference = grouped_references[0]
-        analysis = analyze_image_export(reference.image, analysis_cache, max_dimension)
-        output_base_name = base_name_for_references(grouped_references)
-        jobs.append(
-            ImageExportJob(
-                reference=reference,
-                references=grouped_references,
-                analysis=analysis,
-                output_base_name=output_base_name,
-                output_path=build_output_path(
-                    output_base_name,
-                    reference.image,
-                    allocator,
-                    analysis.extension,
-                ),
-            )
-        )
-
-    return jobs
-
-
-def describe_reference(reference):
-    object_label = ", ".join(sorted(reference.object_names, key=str.casefold))
-    material_label = getattr(reference.material, "name_full", "") or reference.material.name
-    if reference.group_path:
-        return f"{object_label} / {material_label} / {' > '.join(reference.group_path)} / {reference.node_name}"
-    return f"{object_label} / {material_label} / {reference.node_name}"
-
-
-def save_selection_state(context):
-    view_layer = getattr(context, "view_layer", None)
-    if view_layer is None:
-        return (), None
-
-    selected_objects = []
-    for obj in view_layer.objects:
-        try:
-            if obj.select_get():
-                selected_objects.append(obj)
-        except Exception:
-            continue
-
-    active_object = getattr(view_layer.objects, "active", None)
-    return tuple(selected_objects), active_object
-
-
-def restore_selection_state(context, selected_objects, active_object):
-    view_layer = getattr(context, "view_layer", None)
-    if view_layer is None:
-        return
-
-    for obj in view_layer.objects:
-        try:
-            obj.select_set(False)
-        except Exception:
-            continue
-
-    for obj in selected_objects:
-        try:
-            obj.select_set(True)
-        except Exception:
-            continue
-
-    if active_object is not None:
-        try:
-            view_layer.objects.active = active_object
-        except Exception:
-            pass
+def iter_texture_groups(references):
+    groups = [(base_name_for_references(refs), refs)
+              for refs in group_image_references_by_image(references)]
+    return sorted(groups, key=lambda group: (group[0], group[1][0].stable_key))
 
 
 def select_export_objects(context, export_objects):
-    if not export_objects:
-        raise RuntimeError("No exportable model objects were found")
-
-    view_layer = getattr(context, "view_layer", None)
-    if view_layer is None:
-        raise RuntimeError("No view layer is available for model export")
-
-    for obj in view_layer.objects:
-        try:
-            obj.select_set(False)
-        except Exception:
-            continue
-
+    view_layer = context.view_layer
+    available = set(view_layer.objects)
+    # Validate before changing selection; RNA name lookup is linear in large layers.
     for obj in export_objects:
-        try:
-            obj.select_set(True)
-        except Exception:
-            continue
-
-    try:
-        view_layer.objects.active = export_objects[0]
-    except Exception:
-        pass
+        if obj not in available or not obj.visible_get(view_layer=view_layer):
+            raise RuntimeError(f"Object is unavailable in the active view layer: {obj.name}")
+    for obj in context.selected_objects:
+        obj.select_set(False)
+    for obj in export_objects:
+        obj.select_set(True)
+        if not obj.select_get():
+            raise RuntimeError(f"Could not select object: {obj.name}")
+    view_layer.objects.active = export_objects[0]
 
 
 def ensure_export_operator_finished(result, label):
@@ -1135,7 +848,7 @@ def export_fbx_model(output_path):
     ensure_export_operator_finished(result, "FBX")
 
 
-def export_gltf_model(output_path):
+def export_gltf_model(output_path, has_udim=False):
     if not hasattr(bpy.ops.export_scene, "gltf"):
         raise RuntimeError("glTF exporter is unavailable")
 
@@ -1148,25 +861,28 @@ def export_gltf_model(output_path):
         export_cameras=False,
         export_lights=False,
         export_image_format=GLTF_EXPORT_IMAGE_FORMAT,
-        export_keep_originals=True,
+        # Blender 4.5 must split UDIM materials per tile and encode their images.
+        export_keep_originals=not has_udim,
         will_save_settings=False,
     )
     ensure_export_operator_finished(result, "glTF")
 
 
-def export_selected_model(output_path, model_export_format):
+def export_selected_model(output_path, model_export_format, has_udim=False):
     if model_export_format == MODEL_EXPORT_FORMAT_FBX:
         export_fbx_model(output_path)
         return
 
     if model_export_format == MODEL_EXPORT_FORMAT_GLTF:
-        export_gltf_model(output_path)
+        export_gltf_model(output_path, has_udim=has_udim)
         return
 
     raise RuntimeError(f"Unsupported model export format: {model_export_format}")
 
 
-def export_target_model(context, target, export_objects, output_directory, model_export_format):
+def export_target_model(
+    context, target, export_objects, output_directory, model_export_format, has_udim=False
+):
     if not export_objects:
         raise RuntimeError(
             f"No exportable model objects were found in {getattr(target, 'name', 'target')}"
@@ -1180,108 +896,155 @@ def export_target_model(context, target, export_objects, output_directory, model
         allocator,
     )
 
-    selected_objects, active_object = save_selection_state(context)
+    selected_objects = tuple(context.selected_objects)
+    active_object = context.view_layer.objects.active
     try:
         select_export_objects(context, export_objects)
-        export_selected_model(output_path, model_export_format)
+        export_selected_model(output_path, model_export_format, has_udim=has_udim)
     finally:
-        restore_selection_state(context, selected_objects, active_object)
+        for obj in context.selected_objects:
+            obj.select_set(False)
+        for obj in selected_objects:
+            obj.select_set(True)
+        context.view_layer.objects.active = active_object
 
     return output_path
 
 
-def load_exported_image(output_path, source_image):
-    loaded_image = bpy.data.images.load(output_path, check_existing=True)
+def bind_exported_image(stack, refs, output_path):
+    source = refs[0].image
+    load_path = output_path
+    if source.source == "TILED":
+        load_path = output_path.replace("<UDIM>", str(source.tiles[0].number))
+    image = bpy.data.images.load(load_path, check_existing=False)
+    stack.callback(bpy.data.images.remove, image)
+    if source.source == "TILED":
+        image.source = "TILED"
+        image.filepath = output_path
+        image.reload()
+    image.colorspace_settings.name = source.colorspace_settings.name
+    image.alpha_mode = source.alpha_mode
+    for ref in refs:
+        tree = ref.material.node_tree
+        for name in ref.group_path:
+            tree = tree.nodes[name].node_tree
+        node = tree.nodes[ref.node_name]
+        if node.image == image:
+            continue
+        previous = node.image
+        node.image = image
+        stack.callback(setattr, node, "image", previous)
 
+
+def save_image_copy(image, path, file_format):
+    original_format = image.file_format
     try:
-        loaded_image.reload()
-    except Exception:
-        pass
+        image.file_format = file_format
+        options = dict(filepath=path, quality=JPEG_QUALITY if file_format == "JPEG" else 0)
+        image.save(**options, save_copy=True)
+    finally:
+        image.file_format = original_format
 
-    source_colorspace_settings = getattr(source_image, "colorspace_settings", None)
-    if source_colorspace_settings is not None:
-        loaded_colorspace_settings = getattr(loaded_image, "colorspace_settings", None)
-        if loaded_colorspace_settings is not None:
-            source_colorspace_name = getattr(source_colorspace_settings, "name", "")
-            if source_colorspace_name:
-                try:
-                    loaded_colorspace_settings.name = source_colorspace_name
-                except Exception:
-                    pass
 
-    source_alpha_mode = getattr(source_image, "alpha_mode", None)
-    if source_alpha_mode is not None and hasattr(loaded_image, "alpha_mode"):
+def texture_worker_path():
+    override = os.environ.get("EZY_TEXTURE_WORKER")
+    if override:
+        return os.path.abspath(override)
+    addon = bpy.context.preferences.addons.get(__name__)
+    if addon is None or addon.preferences.texture_backend != "GO":
+        return ""
+    configured = addon.preferences.texture_worker
+    if configured:
+        return bpy.path.abspath(configured)
+    system = {"Linux": "linux", "Windows": "windows", "Darwin": "darwin"}.get(platform.system())
+    machine = {"x86_64": "amd64", "AMD64": "amd64", "arm64": "arm64", "aarch64": "arm64"}.get(platform.machine())
+    suffix = ".exe" if system == "windows" else ""
+    path = os.path.join(os.path.dirname(__file__), "_ezy_quik_expoter", "bin", f"{system}-{machine}", "ezy-texture-worker" + suffix)
+    # Python ZIP extraction may discard Unix executable bits.
+    if os.name != "nt" and os.path.isfile(path) and not os.access(path, os.X_OK):
         try:
-            loaded_image.alpha_mode = source_alpha_mode
-        except Exception:
+            os.chmod(path, os.stat(path).st_mode | 0o100)
+        except OSError:
             pass
-
-    mark_image_as_tool_exported(
-        loaded_image,
-        output_path,
-        source_base_name=base_name_for_image(source_image),
-    )
-
-    return loaded_image
+    return path
 
 
-def resolve_material_reference_node(reference, prepared_group_paths):
-    material = reference.material
-    node_tree = material.node_tree
-    group_path = reference.group_path
-
-    if node_tree is None:
-        raise RuntimeError(f"Material has no node tree: {material.name}")
-
-    if group_path:
-        material_key = datablock_key(material)
-
-        for index, group_name in enumerate(group_path, start=1):
-            path_key = (material_key, group_path[:index])
-            cached_tree = prepared_group_paths.get(path_key)
-            if cached_tree is not None:
-                node_tree = cached_tree
-                continue
-
-            group_node = node_tree.nodes.get(group_name)
-            if group_node is None or group_node.type != "GROUP":
-                raise RuntimeError(f"Group node not found: {group_name}")
-
-            source_tree = getattr(group_node, "node_tree", None)
-            if source_tree is None:
-                raise RuntimeError(f"Group node has no node tree: {group_name}")
-
-            # Copy nested group trees so rewiring stays scoped to this material.
-            copied_tree = source_tree.copy()
-            group_node.node_tree = copied_tree
-            prepared_group_paths[path_key] = copied_tree
-            node_tree = copied_tree
-
-    node = node_tree.nodes.get(reference.node_name)
-    if node is None or node.type not in IMAGE_NODE_TYPES:
-        raise RuntimeError(f"Image node not found: {reference.node_name}")
-
-    return node
+def texture_backend_key():
+    path = texture_worker_path()
+    return ("GO", path, file_stamp(path)) if path else ("BLENDER",)
 
 
-def replace_material_image_reference(reference, output_path, prepared_group_paths):
-    loaded_image = load_exported_image(output_path, reference.image)
-    target_node = resolve_material_reference_node(reference, prepared_group_paths)
-    target_node.image = loaded_image
+def try_worker_resize(image, output_path, analysis):
+    command = texture_worker_path()
+    if not command or not clean_file_image(image) or image.alpha_mode != "STRAIGHT":
+        return False
+    if image.colorspace_settings.name not in {"sRGB", "Non-Color"}:
+        return False
+    numbers = [tile.number for tile in image.tiles] if image.source == "TILED" else [0]
+    completed = []
+    succeeded = False
+    try:
+        for number in numbers:
+            source = analysis.source_path.replace("<UDIM>", str(number))
+            destination = output_path.replace("<UDIM>", str(number))
+            stamp = os.stat(source)
+            job = dict(version=1, source=source, destination=destination,
+                       max_dimension=analysis.max_dimension, format=analysis.export_format,
+                       quality=JPEG_QUALITY, color_space=image.colorspace_settings.name,
+                       source_size=stamp.st_size, source_mtime_ns=stamp.st_mtime_ns)
+            if os.path.lexists(destination):
+                raise RuntimeError("worker destination already exists")
+            completed.append(destination)
+            process = subprocess.run([command], input=json.dumps(job), text=True,
+                                     capture_output=True, timeout=120, check=False)
+            if process.returncode != 0:
+                raise RuntimeError(process.stderr.strip() or "worker failed")
+            result = json.loads(process.stdout)
+            if result["version"] != 1 or result["format"] != analysis.export_format:
+                raise RuntimeError("worker returned an unsupported response")
+            if (not os.path.isfile(destination) or min(result["width"], result["height"]) <= 0
+                    or max(result["width"], result["height"]) > analysis.max_dimension):
+                raise RuntimeError("worker returned invalid output")
+        succeeded = True
+        return True
+    except (OSError, RuntimeError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired) as exc:
+        print(f"[EZY Quik Expoter] Go worker fallback: {exc}")
+        return False
+    finally:
+        # Roll back a partially completed tile set before the Blender fallback.
+        if not succeeded:
+            for destination in completed:
+                if os.path.isfile(destination):
+                    os.remove(destination)
 
 
 def save_resized_image_copy(image, output_path, analysis):
-    temp_image = image.copy()
-    try:
-        temp_image.scale(analysis.export_width, analysis.export_height)
-        temp_image.file_format = analysis.export_format
-        temp_image.save(
-            filepath=output_path,
-            quality=JPEG_QUALITY if analysis.export_format == COLOR_EXPORT_FORMAT else 0,
-            save_copy=True,
-        )
-    finally:
-        bpy.data.images.remove(temp_image)
+    # Serialize the live buffer before scaling. Image.copy() drops unsaved edits.
+    # EXR keeps float values; PNG keeps byte pixels and alpha losslessly.
+    if try_worker_resize(image, output_path, analysis):
+        return
+    with TemporaryDirectory() as directory:
+        tiled = image.source == "TILED"
+        source_tiles = [analysis.source_path.replace("<UDIM>", str(tile.number))
+                        for tile in image.tiles] if tiled else [analysis.source_path]
+        if clean_file_image(image) and all(os.path.isfile(path) for path in source_tiles):
+            template = analysis.source_path
+        else:
+            intermediate_format = "OPEN_EXR" if image.is_float else "PNG"
+            extension = ".exr" if image.is_float else ".png"
+            template = os.path.join(directory, ("source.<UDIM>" if tiled else "source") + extension)
+            save_image_copy(image, template, intermediate_format)
+        for number in ([tile.number for tile in image.tiles] if tiled else [0]):
+            temp = bpy.data.images.load(template.replace("<UDIM>", str(number)), check_existing=False)
+            try:
+                temp.colorspace_settings.name = image.colorspace_settings.name
+                temp.alpha_mode = image.alpha_mode
+                width, height, resize = target_export_size(temp, analysis.max_dimension)
+                if resize:
+                    temp.scale(width, height)
+                save_image_copy(temp, output_path.replace("<UDIM>", str(number)), analysis.export_format)
+            finally:
+                bpy.data.images.remove(temp)
 
 
 def export_image(image, output_path, analysis):
@@ -1297,20 +1060,29 @@ def export_image(image, output_path, analysis):
     if image.source == "TILED" and ".<UDIM>" not in output_path:
         raise RuntimeError("UDIM export path is missing the <UDIM> token")
 
-    if analysis.needs_resize:
+    if analysis.needs_resize or image.source == "TILED":
         save_resized_image_copy(image, output_path, analysis)
         return
 
-    original_file_format = image.file_format
-    try:
-        image.file_format = analysis.export_format
-        image.save(
-            filepath=output_path,
-            quality=JPEG_QUALITY if analysis.export_format == COLOR_EXPORT_FORMAT else 0,
-            save_copy=True,
-        )
-    finally:
-        image.file_format = original_file_format
+    save_image_copy(image, output_path, analysis.export_format)
+
+
+def publish_texture(image, path, analysis):
+    # Stage on the destination filesystem. Reserve every final tile exclusively
+    # before publishing, so a failed or concurrent export cannot clobber a file.
+    directory = os.path.dirname(path)
+    with TemporaryDirectory(dir=directory) as staging, ExitStack() as rollback:
+        staged = os.path.join(staging, os.path.basename(path))
+        export_image(image, staged, analysis)
+        numbers = [tile.number for tile in image.tiles] if image.source == "TILED" else [0]
+        for number in numbers:
+            destination = path.replace("<UDIM>", str(number))
+            with open(destination, "xb"):
+                pass
+            rollback.callback(os.remove, destination)
+        for number in numbers:
+            os.replace(staged.replace("<UDIM>", str(number)), path.replace("<UDIM>", str(number)))
+        rollback.pop_all()
 
 
 def build_export_summary(saved_count, target_name, model_output_path):
@@ -1327,49 +1099,6 @@ def build_export_summary(saved_count, target_name, model_output_path):
         return f"Exported model to {model_output_path}"
 
     return f"Saved {saved_count} texture(s) from {target_name}"
-
-
-def build_result_details(
-    reused_images,
-    skipped_images,
-    replacement_failures,
-    model_export_failure,
-):
-    detail_parts = []
-    if reused_images:
-        detail_parts.append(f"reused: {len(reused_images)}")
-    if skipped_images:
-        detail_parts.append(f"skipped: {len(skipped_images)}")
-    if replacement_failures:
-        detail_parts.append(f"rewire failed: {len(replacement_failures)}")
-    if model_export_failure:
-        detail_parts.append("model failed")
-    return detail_parts
-
-
-def build_result_report(
-    saved_count,
-    target_name,
-    model_output_path,
-    reused_images,
-    skipped_images,
-    replacement_failures,
-    model_export_failure,
-):
-    summary = build_export_summary(saved_count, target_name, model_output_path)
-    detail_parts = build_result_details(
-        reused_images,
-        skipped_images,
-        replacement_failures,
-        model_export_failure,
-    )
-
-    if detail_parts:
-        if skipped_images or replacement_failures or model_export_failure:
-            return {"WARNING"}, f"{summary} ({', '.join(detail_parts)})"
-        return {"INFO"}, f"{summary} ({', '.join(detail_parts)})"
-
-    return {"INFO"}, summary
 
 
 def run_scene_batch_save(context, include_model, target_kind=TARGET_COLLECTION):
@@ -1406,97 +1135,67 @@ def run_scene_batch_save(context, include_model, target_kind=TARGET_COLLECTION):
         references = collect_collection_image_references(target)
         model_objects = collect_collection_model_export_objects(target) if include_model else []
 
-    pending_references, exported_references = split_references_by_export_state(
-        references,
-        output_directory,
-    )
-    reused_images = collect_exported_images_from_references(exported_references)
-
-    if include_model:
-        has_nothing_to_export = not pending_references and not model_objects
-    else:
-        has_nothing_to_export = not pending_references
-
-    if has_nothing_to_export:
-        if reused_images:
-            return (
-                {"WARNING"},
-                f"Already exported: {format_reported_image_names(reused_images)}",
-                {"CANCELLED"},
-            )
+    if include_model and not model_objects:
+        return {"WARNING"}, "No exportable model objects", {"CANCELLED"}
+    if not references and not model_objects:
         return {"WARNING"}, "Nothing to export", {"CANCELLED"}
 
-    jobs = (
-        build_export_jobs(pending_references, output_directory, max_dimension)
-        if pending_references
-        else []
-    )
-    saved_count = 0
-    skipped_images = []
-    replacement_failures = []
-    prepared_group_paths = {}
-    model_output_path = None
-    model_export_failure = None
-
-    for job in jobs:
-        reference = job.reference
-        image = reference.image
-        try:
-            export_image(image, job.output_path, job.analysis)
-        except Exception as exc:
-            skipped_images.append((image.name, str(exc)))
-            debug_log(f"Skipped {image.name}: {exc}")
+    allocator = OutputPathAllocator(output_directory)
+    saved = 0
+    reused = 0
+    failures = []
+    outputs = []
+    model_path = None
+    for basename, refs in iter_texture_groups(references):
+        image = refs[0].image
+        key = cache_identity(image, output_directory, basename, max_dimension)
+        cached = _export_cache.get(key)
+        if cached and file_stamp(cached[0]) == cached[1]:
+            outputs.append((refs, cached[0]))
+            reused += 1
             continue
-
-        saved_count += 1
-        debug_log(f"Saved: {job.output_path}")
-
-        for grouped_reference in job.references:
-            try:
-                replace_material_image_reference(
-                    grouped_reference,
-                    job.output_path,
-                    prepared_group_paths,
-                )
-            except Exception as exc:
-                replacement_failures.append((image.name, str(exc)))
-                debug_log(f"Replacement failed for {image.name}: {exc}")
-            else:
-                debug_log(
-                    "Rewired: "
-                    f"{describe_reference(grouped_reference)} -> {job.output_path}"
-                )
-
-    if include_model and model_objects:
         try:
-            model_output_path = export_target_model(
-                context,
-                target,
-                model_objects,
-                output_directory,
-                model_export_format,
-            )
+            analysis = analyze_image_export(image, max_dimension)
+            # A scene saved by an older version can already reference its exported file.
+            if (key and is_tool_exported_image(image) and analysis.can_copy_source
+                    and os.path.isfile(analysis.source_path)
+                    and normalize_output_filepath(os.path.dirname(analysis.source_path))
+                    == normalize_output_filepath(output_directory)):
+                outputs.append((refs, analysis.source_path))
+                reused += 1
+                continue
+            path = allocator.allocate(basename, image, analysis.extension)
+            publish_texture(image, path, analysis)
         except Exception as exc:
-            model_export_failure = str(exc)
-            debug_log(f"Model export failed: {exc}")
-        else:
-            debug_log(f"Model exported: {model_output_path}")
+            failures.append(f"{image.name}: {exc}")
+            continue
+        outputs.append((refs, path))
+        saved += 1
+        stamp = file_stamp(path)
+        if key and stamp:
+            _export_cache[key] = (path, stamp)
 
-    if saved_count == 0 and model_output_path is None:
-        if model_export_failure is not None:
-            return {"ERROR"}, f"Model failed: {model_export_failure}", {"CANCELLED"}
-        return {"ERROR"}, "Nothing exported", {"CANCELLED"}
+    if include_model and not failures:
+        try:
+            with ExitStack() as stack:
+                for refs, output_path in outputs:
+                    bind_exported_image(stack, refs, output_path)
+                model_path = export_target_model(
+                    context, target, model_objects, output_directory, model_export_format,
+                    has_udim=any(refs[0].image.source == "TILED" for refs, _ in outputs),
+                )
+        except Exception as exc:
+            failures.append(f"Model: {exc}")
 
-    report_type, report_message = build_result_report(
-        saved_count,
-        target_name,
-        model_output_path,
-        reused_images,
-        skipped_images,
-        replacement_failures,
-        model_export_failure,
-    )
-    return report_type, report_message, {"FINISHED"}
+    summary = build_export_summary(saved, target_name, model_path)
+    if reused:
+        summary += f" (reused: {reused})"
+    if failures:
+        if include_model and model_path is None:
+            summary += "; model not exported"
+        summary += f"; {len(failures)} failed: {failures[0]}"
+        return ({"WARNING"}, summary, {"FINISHED"}) if saved else ({"ERROR"}, summary, {"CANCELLED"})
+    return {"INFO"}, summary, {"FINISHED"}
 
 
 class TEXTURE_OT_scene_batch_save(Operator):
@@ -1577,21 +1276,13 @@ class TEXTURE_PT_scene_batch_save(Panel):
         wm = context.window_manager
         scene = context.scene
         directory = wm.scene_texture_batch_save_directory
-        output_directory = bpy.path.abspath(directory) if directory else ""
 
         active_object = get_active_object(context)
         target_collection = resolve_target_collection(context)
-        images = collect_collection_images(target_collection)
-        model_objects = collect_collection_model_export_objects(target_collection)
-        exported_images = collect_reusable_exported_images(images, output_directory)
-        pending_image_count = max(0, len(images) - len(exported_images))
-        single_images = collect_object_images(active_object)
-        single_exported_images = collect_reusable_exported_images(
-            single_images,
-            output_directory,
-        )
-        single_pending_image_count = max(0, len(single_images) - len(single_exported_images))
-        single_model_objects = collect_object_model_export_objects(active_object)
+        # RNA graph traversal and filesystem checks belong to the export operator.
+        has_directory = bool(directory)
+
+
         layout.prop(scene, "scene_texture_batch_save_collection", text="Collection")
         layout.prop(scene, "scene_texture_batch_save_max_dimension", text="Max Size")
         layout.prop(scene, "scene_texture_batch_save_model_format", text="Model")
@@ -1604,32 +1295,49 @@ class TEXTURE_PT_scene_batch_save(Panel):
             icon="OBJECT_DATA",
         )
         layout.prop(wm, "scene_texture_batch_save_directory", text="Directory")
-        layout.label(text=f"Images: {pending_image_count}")
 
-        if exported_images:
-            layout.label(
-                text=f"Reused: {len(exported_images)}",
-                icon="FILE_TICK",
-            )
 
         row = layout.row()
-        row.enabled = bool(pending_image_count) and bool(wm.scene_texture_batch_save_directory)
+        row.enabled = has_directory and target_collection is not None
         row.operator(TEXTURE_OT_scene_batch_save_textures.bl_idname, icon="FILE_TICK")
 
         row = layout.row()
-        row.enabled = bool(single_pending_image_count) and bool(wm.scene_texture_batch_save_directory)
+        row.enabled = has_directory and active_object is not None
         row.operator(TEXTURE_OT_single_object_batch_save_textures.bl_idname, icon="FILE_TICK")
 
         row = layout.row()
-        row.enabled = bool(model_objects) and bool(wm.scene_texture_batch_save_directory)
+        row.enabled = has_directory and target_collection is not None
         row.operator(TEXTURE_OT_scene_batch_save.bl_idname, icon="EXPORT")
 
         row = layout.row()
-        row.enabled = bool(wm.scene_texture_batch_save_directory) and bool(single_model_objects)
+        row.enabled = has_directory and active_object is not None
         row.operator(TEXTURE_OT_single_object_batch_save.bl_idname, icon="OBJECT_DATA")
 
 
+class QuikExporterPreferences(bpy.types.AddonPreferences):
+    bl_idname = __name__
+
+    texture_backend: EnumProperty(
+        name="Texture Processing",
+        items=(("BLENDER", "Blender", "Use Blender image processing"),
+               ("GO", "Go (Experimental)", "Use the worker for supported file images")),
+        default="BLENDER",
+    )
+    texture_worker: StringProperty(
+        name="Worker Executable", subtype="FILE_PATH",
+        description="Optional override for the bundled worker", default="",
+    )
+
+    def draw(self, context):
+        self.layout.prop(self, "texture_backend")
+        if self.texture_backend == "GO":
+            self.layout.prop(self, "texture_worker")
+            self.layout.label(text="Opaque PNG/JPEG integer downscale; fast lossless PNG compression.")
+            self.layout.label(text="Unsupported images use Blender.")
+
+
 classes = (
+    QuikExporterPreferences,
     TEXTURE_OT_scene_batch_save_textures,
     TEXTURE_OT_single_object_batch_save_textures,
     TEXTURE_OT_scene_batch_save,
@@ -1680,6 +1388,7 @@ def register():
 
 
 def unregister():
+    _export_cache.clear()
     if hasattr(bpy.types.Scene, "scene_texture_batch_save_collection"):
         del bpy.types.Scene.scene_texture_batch_save_collection
     if hasattr(bpy.types.Scene, "scene_texture_batch_save_max_dimension"):

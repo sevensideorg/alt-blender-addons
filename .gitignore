@@ -25,3 +25,6 @@ Thumbs.db
 Desktop.ini
 .vscode/
 .idea/
+
+# Generated worker binaries and platform-specific add-on packages
+/dist/

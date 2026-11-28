@@ -1,0 +1,93 @@
+{
+  "blender": "4.5.3 LTS",
+  "results": [
+    {
+      "pattern": "gradient",
+      "go_worker_used": true,
+      "max_code_value_error": 1.0000019073486328,
+      "rmse_code_values": 0.591607928276062,
+      "p99_code_value_error": 1.0,
+      "output_bytes": {
+        "BLENDER": 515,
+        "GO": 307
+      }
+    },
+    {
+      "pattern": "checker",
+      "go_worker_used": true,
+      "max_code_value_error": 2.0,
+      "rmse_code_values": 0.4848022758960724,
+      "p99_code_value_error": 1.0000152587890625,
+      "output_bytes": {
+        "BLENDER": 1088,
+        "GO": 361
+      }
+    },
+    {
+      "pattern": "noise",
+      "go_worker_used": true,
+      "max_code_value_error": 1.0000076293945312,
+      "rmse_code_values": 0.3533461391925812,
+      "p99_code_value_error": 1.0,
+      "output_bytes": {
+        "BLENDER": 31426,
+        "GO": 30870
+      }
+    },
+    {
+      "pattern": "jpeg_noise",
+      "go_worker_used": true,
+      "max_code_value_error": 14.0,
+      "rmse_code_values": 2.263862133026123,
+      "p99_code_value_error": 7.0,
+      "output_bytes": {
+        "BLENDER": 5621,
+        "GO": 5439
+      }
+    },
+    {
+      "pattern": "half_alpha",
+      "go_worker_used": false,
+      "max_code_value_error": 0.0,
+      "rmse_code_values": 0.0,
+      "p99_code_value_error": 0.0,
+      "output_bytes": {
+        "BLENDER": 476,
+        "GO": 476
+      }
+    },
+    {
+      "pattern": "alpha_edge",
+      "go_worker_used": false,
+      "max_code_value_error": 0.0,
+      "rmse_code_values": 0.0,
+      "p99_code_value_error": 0.0,
+      "output_bytes": {
+        "BLENDER": 1829,
+        "GO": 1829
+      }
+    },
+    {
+      "pattern": "fractional",
+      "go_worker_used": false,
+      "max_code_value_error": 0.0,
+      "rmse_code_values": 0.0,
+      "p99_code_value_error": 0.0,
+      "output_bytes": {
+        "BLENDER": 510,
+        "GO": 510
+      }
+    },
+    {
+      "pattern": "data",
+      "go_worker_used": true,
+      "max_code_value_error": 1.0000019073486328,
+      "rmse_code_values": 0.591607928276062,
+      "p99_code_value_error": 1.0,
+      "output_bytes": {
+        "BLENDER": 515,
+        "GO": 308
+      }
+    }
+  ]
+}

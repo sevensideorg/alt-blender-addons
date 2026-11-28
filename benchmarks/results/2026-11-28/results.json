@@ -1,0 +1,5034 @@
+{
+  "metadata": {
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "cpu": "",
+    "logical_cpus": 5,
+    "threads": 4,
+    "sample_interval_s": 0.01,
+    "git_commit": "1405fc49e298a8c0689c0f2c17ee5f8015109426",
+    "command_line": [
+      "benchmarks/run_export_benchmark.py",
+      "--blender",
+      "/tmp/blender-4.5.3-linux-x64/blender",
+      "--results",
+      "/workspace/benchmark-results",
+      "--repeats",
+      "3",
+      "--resume"
+    ],
+    "fixture": "Linked cubes, one material, one albedo (UDIM has two tiles)",
+    "memory_limit_bytes": "17179869184"
+  },
+  "runs": [
+    {
+      "objects": 1000,
+      "triangles": 12000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared4k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 307.734375,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared4k-1000-FBX-0-e1b02ac8/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.002003557999842087,
+          "exclusive_s": 0.002003557999842087,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.0007416949999878852,
+          "exclusive_s": 0.0007416949999878852,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.001079704000176207,
+          "exclusive_s": 0.001079704000176207,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 8.415399997829809e-05,
+          "exclusive_s": 8.415399997829809e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.6241913349999777,
+          "exclusive_s": 0.6241913349999777,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 1.153076861000045,
+          "exclusive_s": 0.5288855260000673,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 1.154667969000002,
+          "exclusive_s": 0.0015911079999568756,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.00033235000000786385,
+          "exclusive_s": 0.00033235000000786385,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.14568850000000566,
+          "exclusive_s": 0.14568850000000566,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 0.17018054200002553,
+          "exclusive_s": 0.024492042000019865,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 1.6810708909999903,
+          "exclusive_s": 0.3519809189999705,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 723.41796875,
+      "output_mib": 14.094731330871582,
+      "validated": true,
+      "repeat": 0,
+      "export_peak_rss_mib": 495.37109375,
+      "stage_peak_rss_mib": {
+        "export_total": 495.37109375,
+        "texture_publish": 495.37109375,
+        "resize": 495.37109375,
+        "image_save": 491.84375,
+        "model_export": 396.25390625,
+        "model_encoder": 396.25390625
+      },
+      "export_success": true,
+      "textures_validated": true
+    },
+    {
+      "objects": 1000,
+      "triangles": 12000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared4k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 307.671875,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared4k-1000-FBX-1-x41st79c/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.0018215390000477782,
+          "exclusive_s": 0.0018215390000477782,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.0007468630001312704,
+          "exclusive_s": 0.0007468630001312704,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.001174482999886095,
+          "exclusive_s": 0.001174482999886095,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 0.000103172000081031,
+          "exclusive_s": 0.000103172000081031,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.5999223599999368,
+          "exclusive_s": 0.5999223599999368,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 1.1283214029999726,
+          "exclusive_s": 0.5283990430000358,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 1.1291792499998792,
+          "exclusive_s": 0.0008578469999065419,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.00029978199995639443,
+          "exclusive_s": 0.00029978199995639443,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.1290955510000913,
+          "exclusive_s": 0.1290955510000913,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 0.14477703800002928,
+          "exclusive_s": 0.015681486999937988,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 1.6269299109999338,
+          "exclusive_s": 0.34882778399992276,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 723.02734375,
+      "output_mib": 14.094731330871582,
+      "validated": true,
+      "repeat": 1,
+      "export_peak_rss_mib": 561.76953125,
+      "stage_peak_rss_mib": {
+        "export_total": 561.76953125,
+        "texture_publish": 561.76953125,
+        "resize": 561.76953125,
+        "image_save": 491.96484375,
+        "model_export": 396.24609375,
+        "model_encoder": 396.24609375
+      },
+      "export_success": true,
+      "textures_validated": true
+    },
+    {
+      "objects": 1000,
+      "triangles": 12000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared4k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 306.98046875,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared4k-1000-FBX-2-g9e22cjy/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.002615700999967885,
+          "exclusive_s": 0.002615700999967885,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.0011613149999902816,
+          "exclusive_s": 0.0011613149999902816,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.0010587829999622045,
+          "exclusive_s": 0.0010587829999622045,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 0.0001521350000075472,
+          "exclusive_s": 0.0001521350000075472,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.6304491519999829,
+          "exclusive_s": 0.6304491519999829,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 1.1965941589999147,
+          "exclusive_s": 0.5661450069999319,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 1.1975965990000077,
+          "exclusive_s": 0.0010024400000929745,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0004239859999870532,
+          "exclusive_s": 0.0004239859999870532,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.13089505499988263,
+          "exclusive_s": 0.13089505499988263,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 0.14799872000003234,
+          "exclusive_s": 0.017103665000149704,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 1.7384473609999986,
+          "exclusive_s": 0.38744012200004363,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 726.984375,
+      "output_mib": 14.094731330871582,
+      "validated": true,
+      "repeat": 2,
+      "export_peak_rss_mib": 556.9765625,
+      "stage_peak_rss_mib": {
+        "export_total": 556.9765625,
+        "texture_publish": 556.9765625,
+        "resize": 556.9765625,
+        "image_save": 493.0703125,
+        "model_export": 397.5234375,
+        "model_encoder": 395.5234375
+      },
+      "export_success": true,
+      "textures_validated": true
+    },
+    {
+      "objects": 1000,
+      "triangles": 12000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared4k",
+      "format": "GLTF",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 307.34765625,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared4k-1000-GLTF-0-3meukry8/case/output/Scene Collection.gltf",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.002855554999996457,
+          "exclusive_s": 0.002855554999996457,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.0008417830001690163,
+          "exclusive_s": 0.0008417830001690163,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.0011510090000683704,
+          "exclusive_s": 0.0011510090000683704,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 8.752899998398789e-05,
+          "exclusive_s": 8.752899998398789e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.645078569999896,
+          "exclusive_s": 0.645078569999896,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 1.1993629319999854,
+          "exclusive_s": 0.5542843620000895,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 1.2003031900001133,
+          "exclusive_s": 0.0009402580001278693,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0003051710000363528,
+          "exclusive_s": 0.0003051710000363528,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.23435298399999738,
+          "exclusive_s": 0.23435298399999738,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 0.2509983709999233,
+          "exclusive_s": 0.016645386999925904,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 1.8297918279999976,
+          "exclusive_s": 0.37324921999970684,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 727.1875,
+      "model_texture_count": 1,
+      "model_image_count": 1,
+      "output_mib": 13.463041305541992,
+      "validated": true,
+      "repeat": 0,
+      "export_peak_rss_mib": 559.4140625,
+      "stage_peak_rss_mib": {
+        "export_total": 559.4140625,
+        "image_collection": 307.6171875,
+        "texture_publish": 559.4140625,
+        "resize": 559.4140625,
+        "image_save": 491.65234375,
+        "model_export": 387.79296875,
+        "model_encoder": 387.79296875
+      },
+      "export_success": true,
+      "textures_validated": true
+    },
+    {
+      "objects": 1000,
+      "triangles": 12000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared4k",
+      "format": "GLTF",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 306.8515625,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared4k-1000-GLTF-1-ao6p2jyb/case/output/Scene Collection.gltf",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.0023475049999888142,
+          "exclusive_s": 0.0023475049999888142,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.000764898999932484,
+          "exclusive_s": 0.000764898999932484,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.0010401049999018142,
+          "exclusive_s": 0.0010401049999018142,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 0.00017589000003681576,
+          "exclusive_s": 0.00017589000003681576,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.6425027799998588,
+          "exclusive_s": 0.6425027799998588,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 1.1919996720000654,
+          "exclusive_s": 0.5494968920002066,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 1.1934525970000323,
+          "exclusive_s": 0.0014529249999668536,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.000439529000004768,
+          "exclusive_s": 0.000439529000004768,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.18801740599997174,
+          "exclusive_s": 0.18801740599997174,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 0.20453079200001412,
+          "exclusive_s": 0.016513386000042374,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 1.7640131609998662,
+          "exclusive_s": 0.3612618439999551,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 726.99609375,
+      "model_texture_count": 1,
+      "model_image_count": 1,
+      "output_mib": 13.463041305541992,
+      "validated": true,
+      "repeat": 1,
+      "export_peak_rss_mib": 541.078125,
+      "stage_peak_rss_mib": {
+        "export_total": 541.078125,
+        "image_collection": 306.98046875,
+        "texture_publish": 541.078125,
+        "resize": 541.078125,
+        "image_save": 491.25,
+        "model_export": 387.4453125,
+        "model_encoder": 387.4453125
+      },
+      "export_success": true,
+      "textures_validated": true
+    },
+    {
+      "objects": 1000,
+      "triangles": 12000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared4k",
+      "format": "GLTF",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 304.90234375,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared4k-1000-GLTF-2-813cm7rd/case/output/Scene Collection.gltf",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.002301786999851174,
+          "exclusive_s": 0.002301786999851174,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.0007515890001741354,
+          "exclusive_s": 0.0007515890001741354,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.001051671999903192,
+          "exclusive_s": 0.001051671999903192,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 0.000145105000001422,
+          "exclusive_s": 0.000145105000001422,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.6220110140000088,
+          "exclusive_s": 0.6220110140000088,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 1.175338815000032,
+          "exclusive_s": 0.5533278010000231,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 1.176540366999916,
+          "exclusive_s": 0.0012015519998840318,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.00032738300001255993,
+          "exclusive_s": 0.00032738300001255993,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.18679256399991573,
+          "exclusive_s": 0.18679256399991573,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 0.20328614100003506,
+          "exclusive_s": 0.01649357700011933,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 1.7421422180000263,
+          "exclusive_s": 0.35773817400013286,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 722.875,
+      "model_texture_count": 1,
+      "model_image_count": 1,
+      "output_mib": 13.463041305541992,
+      "validated": true,
+      "repeat": 2,
+      "export_peak_rss_mib": 560.33203125,
+      "stage_peak_rss_mib": {
+        "export_total": 560.33203125,
+        "texture_publish": 560.33203125,
+        "resize": 560.33203125,
+        "image_save": 491.09765625,
+        "model_export": 387.8203125,
+        "model_encoder": 386.9453125
+      },
+      "export_success": true,
+      "textures_validated": true
+    },
+    {
+      "objects": 1000,
+      "triangles": 12000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared8k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 314.99609375,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared8k-1000-FBX-0-umpf3g__/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.0018754780001017934,
+          "exclusive_s": 0.0018754780001017934,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.0007368180001776636,
+          "exclusive_s": 0.0007368180001776636,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.0010173419998409372,
+          "exclusive_s": 0.0010173419998409372,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 8.970199996838346e-05,
+          "exclusive_s": 8.970199996838346e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.5719540319998941,
+          "exclusive_s": 0.5719540319998941,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 2.4641783199999736,
+          "exclusive_s": 1.8922242880000795,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 2.464987894999922,
+          "exclusive_s": 0.0008095749999483814,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.00040802200010148226,
+          "exclusive_s": 0.00040802200010148226,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.15084916499995416,
+          "exclusive_s": 0.15084916499995416,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 0.16752151400010007,
+          "exclusive_s": 0.016672349000145914,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 4.045134946999951,
+          "exclusive_s": 1.408498175999739,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 1818.14453125,
+      "output_mib": 12.892656326293945,
+      "validated": true,
+      "repeat": 0,
+      "export_peak_rss_mib": 1109.734375,
+      "stage_peak_rss_mib": {
+        "export_total": 1109.734375,
+        "texture_publish": 1109.734375,
+        "resize": 1109.734375,
+        "image_save": 687.3671875,
+        "model_export": 591.578125,
+        "model_encoder": 591.578125
+      },
+      "export_success": true,
+      "textures_validated": true
+    },
+    {
+      "objects": 1000,
+      "triangles": 12000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared8k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 311.81640625,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared8k-1000-FBX-1-wvk57pqf/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.00202688199988188,
+          "exclusive_s": 0.00202688199988188,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.0007513890000154788,
+          "exclusive_s": 0.0007513890000154788,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.0010082879998662975,
+          "exclusive_s": 0.0010082879998662975,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 9.260599972549244e-05,
+          "exclusive_s": 9.260599972549244e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.5549178480000592,
+          "exclusive_s": 0.5549178480000592,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 2.409375081000235,
+          "exclusive_s": 1.8544572330001756,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 2.410620669000309,
+          "exclusive_s": 0.0012455880000743491,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.00033989199982897844,
+          "exclusive_s": 0.00033989199982897844,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.12990548199968543,
+          "exclusive_s": 0.12990548199968543,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 0.14657063699996797,
+          "exclusive_s": 0.01666515500028254,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 4.019577993999974,
+          "exclusive_s": 1.4581676310003786,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 1810.63671875,
+      "output_mib": 12.892656326293945,
+      "validated": true,
+      "repeat": 1,
+      "export_peak_rss_mib": 1052.4453125,
+      "stage_peak_rss_mib": {
+        "export_total": 1052.4453125,
+        "texture_publish": 1052.4453125,
+        "resize": 1052.4453125,
+        "image_save": 686.1484375,
+        "model_export": 588.6015625,
+        "model_encoder": 588.6015625
+      },
+      "export_success": true,
+      "textures_validated": true
+    },
+    {
+      "objects": 1000,
+      "triangles": 12000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared8k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 309.5625,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared8k-1000-FBX-2-dwovogif/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.001945411000178865,
+          "exclusive_s": 0.001945411000178865,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.000789124999755586,
+          "exclusive_s": 0.000789124999755586,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.0010348579999117646,
+          "exclusive_s": 0.0010348579999117646,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 0.00013300699993124,
+          "exclusive_s": 0.00013300699993124,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.5807192259999283,
+          "exclusive_s": 0.5807192259999283,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 2.5574776909998036,
+          "exclusive_s": 1.9767584649998753,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 2.5585734659998707,
+          "exclusive_s": 0.0010957750000670785,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0003401819999453437,
+          "exclusive_s": 0.0003401819999453437,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.14549948700005189,
+          "exclusive_s": 0.14549948700005189,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 0.16245244399988223,
+          "exclusive_s": 0.01695295699983035,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 4.271205319999808,
+          "exclusive_s": 1.5459368270003324,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 1812.78125,
+      "output_mib": 12.892656326293945,
+      "validated": true,
+      "repeat": 2,
+      "export_peak_rss_mib": 1078.2890625,
+      "stage_peak_rss_mib": {
+        "export_total": 1078.2890625,
+        "image_collection": 309.828125,
+        "texture_publish": 1078.2890625,
+        "resize": 1078.2890625,
+        "image_save": 685.921875,
+        "model_export": 589.953125,
+        "model_encoder": 589.953125
+      },
+      "export_success": true,
+      "textures_validated": true
+    },
+    {
+      "objects": 1000,
+      "triangles": 12000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared8k",
+      "format": "GLTF",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 308.890625,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared8k-1000-GLTF-0-65yarjlf/case/output/Scene Collection.gltf",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.001933022999764944,
+          "exclusive_s": 0.001933022999764944,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.0008402099997510959,
+          "exclusive_s": 0.0008402099997510959,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.0010275059999003133,
+          "exclusive_s": 0.0010275059999003133,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 0.0002332539997951244,
+          "exclusive_s": 0.0002332539997951244,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.5868493240000134,
+          "exclusive_s": 0.5868493240000134,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 2.4324833509999735,
+          "exclusive_s": 1.84563402699996,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 2.4340740970001207,
+          "exclusive_s": 0.0015907460001471918,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0004236149998178007,
+          "exclusive_s": 0.0004236149998178007,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.20565857700012202,
+          "exclusive_s": 0.20565857700012202,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 0.22264688699988255,
+          "exclusive_s": 0.01698830999976053,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 4.151660506000098,
+          "exclusive_s": 1.4904819140010659,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 1816.2421875,
+      "model_texture_count": 1,
+      "model_image_count": 1,
+      "output_mib": 12.260966300964355,
+      "validated": true,
+      "repeat": 0,
+      "export_peak_rss_mib": 1093.64453125,
+      "stage_peak_rss_mib": {
+        "export_total": 1093.64453125,
+        "texture_publish": 1093.64453125,
+        "resize": 1093.64453125,
+        "image_save": 683.27734375,
+        "model_export": 579.96875,
+        "model_encoder": 579.96875
+      },
+      "export_success": true,
+      "textures_validated": true
+    },
+    {
+      "objects": 1000,
+      "triangles": 12000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared8k",
+      "format": "GLTF",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 311.9453125,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared8k-1000-GLTF-1-9zt36mc7/case/output/Scene Collection.gltf",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.0019241280001551786,
+          "exclusive_s": 0.0019241280001551786,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.0007905970001047535,
+          "exclusive_s": 0.0007905970001047535,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.0010120930000994122,
+          "exclusive_s": 0.0010120930000994122,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 0.0001458760002606141,
+          "exclusive_s": 0.0001458760002606141,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.5577136839997365,
+          "exclusive_s": 0.5577136839997365,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 2.3917512470002293,
+          "exclusive_s": 1.8340375630004928,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 2.3928338259997872,
+          "exclusive_s": 0.0010825789995578816,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.00030607100006818655,
+          "exclusive_s": 0.00030607100006818655,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.19246418599959725,
+          "exclusive_s": 0.19246418599959725,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 0.20858793600018544,
+          "exclusive_s": 0.01612375000058819,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 4.055812980000155,
+          "exclusive_s": 1.4502124529994944,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 1814.91015625,
+      "model_texture_count": 1,
+      "model_image_count": 1,
+      "output_mib": 12.260966300964355,
+      "validated": true,
+      "repeat": 1,
+      "export_peak_rss_mib": 1115.05859375,
+      "stage_peak_rss_mib": {
+        "export_total": 1115.05859375,
+        "texture_publish": 1115.05859375,
+        "resize": 1115.05859375,
+        "image_save": 686.33203125,
+        "model_export": 583.29296875,
+        "model_encoder": 583.29296875
+      },
+      "export_success": true,
+      "textures_validated": true
+    },
+    {
+      "objects": 1000,
+      "triangles": 12000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared8k",
+      "format": "GLTF",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 313.6171875,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared8k-1000-GLTF-2-liz8a6hc/case/output/Scene Collection.gltf",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.0019530019999365322,
+          "exclusive_s": 0.0019530019999365322,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.0007708980001552845,
+          "exclusive_s": 0.0007708980001552845,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.001132681000399316,
+          "exclusive_s": 0.001132681000399316,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 8.928099987315363e-05,
+          "exclusive_s": 8.928099987315363e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.5675820949995796,
+          "exclusive_s": 0.5675820949995796,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 2.4577715370000988,
+          "exclusive_s": 1.8901894420005192,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 2.458878899999945,
+          "exclusive_s": 0.001107362999846373,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0003289350001978164,
+          "exclusive_s": 0.0003289350001978164,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.19448607599997558,
+          "exclusive_s": 0.19448607599997558,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 0.21053944300001604,
+          "exclusive_s": 0.016053367000040453,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 4.1634040580001965,
+          "exclusive_s": 1.4897109179996733,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 1814.0859375,
+      "model_texture_count": 1,
+      "model_image_count": 1,
+      "output_mib": 12.260966300964355,
+      "validated": true,
+      "repeat": 2,
+      "export_peak_rss_mib": 1118.3671875,
+      "stage_peak_rss_mib": {
+        "export_total": 1118.3671875,
+        "texture_publish": 1118.3671875,
+        "resize": 1118.3671875,
+        "image_save": 688.0,
+        "model_export": 583.66796875,
+        "model_encoder": 583.66796875
+      },
+      "export_success": true,
+      "textures_validated": true
+    },
+    {
+      "objects": 1000,
+      "triangles": 12000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "udim4k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 303.09375,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/udim4k-1000-FBX-0-pym4jyh7/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.0017792660000850447,
+          "exclusive_s": 0.0017792660000850447,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.0007551839998996002,
+          "exclusive_s": 0.0007551839998996002,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.001228191999871342,
+          "exclusive_s": 0.001228191999871342,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 0.3947068330003276,
+          "exclusive_s": 0.3947068330003276,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 6.909881861000031,
+          "exclusive_s": 6.909881861000031,
+          "calls": 3
+        },
+        "resize": {
+          "inclusive_s": 7.997721876000014,
+          "exclusive_s": 1.0878400149999834,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 7.99980615100003,
+          "exclusive_s": 0.002084275000015623,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0006853219997537963,
+          "exclusive_s": 0.0006853219997537963,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.13706405199991423,
+          "exclusive_s": 0.13706405199991423,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 0.153519967000193,
+          "exclusive_s": 0.016455915000278765,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 8.554606760999832,
+          "exclusive_s": 0.002125845999671583,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 827.35546875,
+      "output_mib": 27.460233688354492,
+      "validated": true,
+      "repeat": 0,
+      "export_peak_rss_mib": 827.4375,
+      "stage_peak_rss_mib": {
+        "export_total": 827.4375,
+        "analysis": 491.0703125,
+        "texture_publish": 827.4375,
+        "resize": 827.4375,
+        "image_save": 827.4375,
+        "model_export": 463.5625,
+        "model_encoder": 463.5625
+      },
+      "export_success": true,
+      "textures_validated": true
+    },
+    {
+      "objects": 1000,
+      "triangles": 12000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "udim4k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 307.68359375,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/udim4k-1000-FBX-1-hfiqmxr5/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.0019034090000786819,
+          "exclusive_s": 0.0019034090000786819,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.0007543730002907978,
+          "exclusive_s": 0.0007543730002907978,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.0014415969999390654,
+          "exclusive_s": 0.0014415969999390654,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 0.3853742539999985,
+          "exclusive_s": 0.3853742539999985,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 7.009656370999892,
+          "exclusive_s": 7.009656370999892,
+          "calls": 3
+        },
+        "resize": {
+          "inclusive_s": 8.114903957000024,
+          "exclusive_s": 1.1052475860001323,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 8.11630175099981,
+          "exclusive_s": 0.0013977939997857902,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0006017989999236306,
+          "exclusive_s": 0.0006017989999236306,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.15936380200037092,
+          "exclusive_s": 0.15936380200037092,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 0.17542538799989416,
+          "exclusive_s": 0.01606158599952323,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 8.683432154999991,
+          "exclusive_s": 0.0016295840000566386,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 827.90625,
+      "output_mib": 27.460233688354492,
+      "validated": true,
+      "repeat": 1,
+      "export_peak_rss_mib": 827.98046875,
+      "stage_peak_rss_mib": {
+        "export_total": 827.98046875,
+        "naming": 307.96875,
+        "analysis": 429.62109375,
+        "texture_publish": 827.98046875,
+        "resize": 827.98046875,
+        "image_save": 827.98046875,
+        "model_export": 461.84765625,
+        "model_encoder": 461.84765625
+      },
+      "export_success": true,
+      "textures_validated": true
+    },
+    {
+      "objects": 1000,
+      "triangles": 12000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "udim4k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 303.171875,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/udim4k-1000-FBX-2-vj4sa21c/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.0017858950000118057,
+          "exclusive_s": 0.0017858950000118057,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.0007628960001966334,
+          "exclusive_s": 0.0007628960001966334,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.0015877929999987828,
+          "exclusive_s": 0.0015877929999987828,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 0.37912820500014277,
+          "exclusive_s": 0.37912820500014277,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 6.903067295000255,
+          "exclusive_s": 6.903067295000255,
+          "calls": 3
+        },
+        "resize": {
+          "inclusive_s": 7.986139414999798,
+          "exclusive_s": 1.0830721199995423,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 7.9883819430001495,
+          "exclusive_s": 0.00224252800035174,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0006364390001181164,
+          "exclusive_s": 0.0006364390001181164,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.13161798900000576,
+          "exclusive_s": 0.13161798900000576,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 0.14836274800018145,
+          "exclusive_s": 0.01674475900017569,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 8.522687961999964,
+          "exclusive_s": 0.0020420429991645506,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 825.40625,
+      "output_mib": 27.460233688354492,
+      "validated": true,
+      "repeat": 2,
+      "export_peak_rss_mib": 825.546875,
+      "stage_peak_rss_mib": {
+        "export_total": 825.546875,
+        "analysis": 424.671875,
+        "texture_publish": 825.546875,
+        "resize": 825.546875,
+        "image_save": 825.546875,
+        "model_export": 461.75390625,
+        "model_encoder": 461.75390625
+      },
+      "export_success": true,
+      "textures_validated": true
+    },
+    {
+      "objects": 1000,
+      "triangles": 12000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "udim4k",
+      "format": "GLTF",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 303.52734375,
+      "severity": [
+        "WARNING"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection; model not exported; 1 failed: Model: Error: Python: Traceback (most recent call last):\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/__init__.py\", line 1370, in execute\n    res = gltf2_blender_export.save(context, export_settings)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 37, in save\n    json, buffer = __export(export_settings)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 73, in __export\n    __detect_animated_extensions(exporter.glTF.to_dict(), export_settings)\n                                 ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/io/com/gltf2_io.py\", line 1198, in to_dict\n    result[\"materials\"] = from_union([lambda x: from_list(lambda x: to_class(Material, x), x), from_none],\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/io/com/gltf2_io.py\", line 48, in from_union\n    assert False\n           ^^^^^\nAssertionError\nLocation: /tmp/blender-4.5.3-linux-x64/4.5/scripts/modules/bpy/ops.py:109\n",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.0019893859998774133,
+          "exclusive_s": 0.0019893859998774133,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.0007629260003341187,
+          "exclusive_s": 0.0007629260003341187,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.00117579499965359,
+          "exclusive_s": 0.00117579499965359,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 0.3548546480001278,
+          "exclusive_s": 0.3548546480001278,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 6.740161999000065,
+          "exclusive_s": 6.740161999000065,
+          "calls": 3
+        },
+        "resize": {
+          "inclusive_s": 7.817232844000046,
+          "exclusive_s": 1.0770708449999802,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 7.818679228999827,
+          "exclusive_s": 0.001446384999781003,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0005533769999601645,
+          "exclusive_s": 0.0005533769999601645,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.13610607800001162,
+          "exclusive_s": 0.13610607800001162,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 0.15265248800005793,
+          "exclusive_s": 0.016546410000046308,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 8.332723692999934,
+          "exclusive_s": 0.0020558440000968403,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 824.37109375,
+      "export_success": false,
+      "output_mib": 26.7315616607666,
+      "validated": false,
+      "textures_validated": true,
+      "repeat": 0,
+      "export_peak_rss_mib": 824.4296875,
+      "stage_peak_rss_mib": {
+        "export_total": 824.4296875,
+        "analysis": 425.2734375,
+        "texture_publish": 824.4296875,
+        "resize": 824.4296875,
+        "image_save": 824.4296875,
+        "bind": 438.078125,
+        "model_export": 452.21875,
+        "model_encoder": 452.09375
+      }
+    },
+    {
+      "objects": 1000,
+      "triangles": 12000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "udim4k",
+      "format": "GLTF",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 303.51171875,
+      "severity": [
+        "WARNING"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection; model not exported; 1 failed: Model: Error: Python: Traceback (most recent call last):\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/__init__.py\", line 1370, in execute\n    res = gltf2_blender_export.save(context, export_settings)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 37, in save\n    json, buffer = __export(export_settings)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 73, in __export\n    __detect_animated_extensions(exporter.glTF.to_dict(), export_settings)\n                                 ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/io/com/gltf2_io.py\", line 1198, in to_dict\n    result[\"materials\"] = from_union([lambda x: from_list(lambda x: to_class(Material, x), x), from_none],\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/io/com/gltf2_io.py\", line 48, in from_union\n    assert False\n           ^^^^^\nAssertionError\nLocation: /tmp/blender-4.5.3-linux-x64/4.5/scripts/modules/bpy/ops.py:109\n",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.0018371710002611508,
+          "exclusive_s": 0.0018371710002611508,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.000788354000178515,
+          "exclusive_s": 0.000788354000178515,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.0011543529999471502,
+          "exclusive_s": 0.0011543529999471502,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 0.3590208319997146,
+          "exclusive_s": 0.3590208319997146,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 6.726094861000547,
+          "exclusive_s": 6.726094861000547,
+          "calls": 3
+        },
+        "resize": {
+          "inclusive_s": 7.851484419999906,
+          "exclusive_s": 1.125389558999359,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 7.852775266000208,
+          "exclusive_s": 0.0012908460003018263,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0005664660002366873,
+          "exclusive_s": 0.0005664660002366873,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.1415382650002357,
+          "exclusive_s": 0.1415382650002357,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 0.1578810460000568,
+          "exclusive_s": 0.016342780999821116,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 8.375824637999813,
+          "exclusive_s": 0.0018011499992098834,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 823.8828125,
+      "export_success": false,
+      "output_mib": 26.7315616607666,
+      "validated": false,
+      "textures_validated": true,
+      "repeat": 1,
+      "export_peak_rss_mib": 823.875,
+      "stage_peak_rss_mib": {
+        "export_total": 823.875,
+        "analysis": 424.88671875,
+        "texture_publish": 823.875,
+        "resize": 823.875,
+        "image_save": 823.875,
+        "model_export": 452.43359375,
+        "model_encoder": 452.43359375
+      }
+    },
+    {
+      "objects": 1000,
+      "triangles": 12000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "udim4k",
+      "format": "GLTF",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 304.84765625,
+      "severity": [
+        "WARNING"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection; model not exported; 1 failed: Model: Error: Python: Traceback (most recent call last):\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/__init__.py\", line 1370, in execute\n    res = gltf2_blender_export.save(context, export_settings)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 37, in save\n    json, buffer = __export(export_settings)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 73, in __export\n    __detect_animated_extensions(exporter.glTF.to_dict(), export_settings)\n                                 ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/io/com/gltf2_io.py\", line 1198, in to_dict\n    result[\"materials\"] = from_union([lambda x: from_list(lambda x: to_class(Material, x), x), from_none],\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/io/com/gltf2_io.py\", line 48, in from_union\n    assert False\n           ^^^^^\nAssertionError\nLocation: /tmp/blender-4.5.3-linux-x64/4.5/scripts/modules/bpy/ops.py:109\n",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.002241649000097823,
+          "exclusive_s": 0.002241649000097823,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.0007584499999211403,
+          "exclusive_s": 0.0007584499999211403,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.0012134509997849818,
+          "exclusive_s": 0.0012134509997849818,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 0.3667298409995965,
+          "exclusive_s": 0.3667298409995965,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 6.952081143999749,
+          "exclusive_s": 6.952081143999749,
+          "calls": 3
+        },
+        "resize": {
+          "inclusive_s": 8.120869932999994,
+          "exclusive_s": 1.1687887890002457,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 8.122527439999885,
+          "exclusive_s": 0.0016575069998907566,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0005791350004074047,
+          "exclusive_s": 0.0005791350004074047,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.13715605900006267,
+          "exclusive_s": 0.13715605900006267,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 0.15397373899986633,
+          "exclusive_s": 0.01681767999980366,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 8.650532195999858,
+          "exclusive_s": 0.002508491000298818,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 825.1640625,
+      "export_success": false,
+      "output_mib": 26.7315616607666,
+      "validated": false,
+      "textures_validated": true,
+      "repeat": 2,
+      "export_peak_rss_mib": 825.21484375,
+      "stage_peak_rss_mib": {
+        "export_total": 825.21484375,
+        "analysis": 426.84765625,
+        "texture_publish": 825.21484375,
+        "resize": 825.21484375,
+        "image_save": 825.21484375,
+        "model_export": 451.61328125,
+        "model_encoder": 451.61328125
+      }
+    },
+    {
+      "objects": 5000,
+      "triangles": 60000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared4k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 427.79296875,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared4k-5000-FBX-0-_c34_z_p/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.009273717000269244,
+          "exclusive_s": 0.009273717000269244,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.0041346709999743325,
+          "exclusive_s": 0.0041346709999743325,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.0051546370000323805,
+          "exclusive_s": 0.0051546370000323805,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 8.559599973523291e-05,
+          "exclusive_s": 8.559599973523291e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.6810824780000075,
+          "exclusive_s": 0.6810824780000075,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 1.2402507090000654,
+          "exclusive_s": 0.5591682310000579,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 1.2413023909998628,
+          "exclusive_s": 0.001051681999797438,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0004251980003573408,
+          "exclusive_s": 0.0004251980003573408,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.8076296999997794,
+          "exclusive_s": 0.8076296999997794,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 1.1269014240001525,
+          "exclusive_s": 0.31927172400037307,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 2.7485230780002894,
+          "exclusive_s": 0.36124544399990555,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 729.10546875,
+      "export_success": true,
+      "output_mib": 16.948124885559082,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 0,
+      "export_peak_rss_mib": 618.3125,
+      "stage_peak_rss_mib": {
+        "export_total": 618.3125,
+        "image_collection": 428.3203125,
+        "naming": 428.5546875,
+        "texture_publish": 618.3125,
+        "resize": 618.3125,
+        "image_save": 614.64453125,
+        "model_export": 559.86328125,
+        "model_encoder": 559.86328125
+      }
+    },
+    {
+      "objects": 5000,
+      "triangles": 60000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared4k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 429.00390625,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared4k-5000-FBX-1-x1y7kmy0/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.010344017000079475,
+          "exclusive_s": 0.010344017000079475,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.004308658999889303,
+          "exclusive_s": 0.004308658999889303,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.005086998000024323,
+          "exclusive_s": 0.005086998000024323,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 8.45949998620199e-05,
+          "exclusive_s": 8.45949998620199e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.6538244849998591,
+          "exclusive_s": 0.6538244849998591,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 1.1917973869999514,
+          "exclusive_s": 0.5379729020000923,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 1.1929888650001885,
+          "exclusive_s": 0.0011914780002371117,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0003314489999866055,
+          "exclusive_s": 0.0003314489999866055,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.7784228579998853,
+          "exclusive_s": 0.7784228579998853,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 1.0802093149995926,
+          "exclusive_s": 0.3017864569997073,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 2.6624476939996384,
+          "exclusive_s": 0.3690937960000156,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 730.8828125,
+      "export_success": true,
+      "output_mib": 16.948124885559082,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 1,
+      "export_peak_rss_mib": 685.48046875,
+      "stage_peak_rss_mib": {
+        "export_total": 685.48046875,
+        "image_collection": 429.25390625,
+        "model_collection": 431.76171875,
+        "texture_publish": 685.48046875,
+        "resize": 685.48046875,
+        "image_save": 615.8671875,
+        "model_export": 559.9921875,
+        "model_encoder": 559.9921875
+      }
+    },
+    {
+      "objects": 5000,
+      "triangles": 60000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared4k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 428.71484375,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared4k-5000-FBX-2-dcymiu4h/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.009862496000096144,
+          "exclusive_s": 0.009862496000096144,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.00405287200010207,
+          "exclusive_s": 0.00405287200010207,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.005200865000006161,
+          "exclusive_s": 0.005200865000006161,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 8.37430002320616e-05,
+          "exclusive_s": 8.37430002320616e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.6389832230001957,
+          "exclusive_s": 0.6389832230001957,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 1.1882452199997715,
+          "exclusive_s": 0.5492619969995758,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 1.1893703609998738,
+          "exclusive_s": 0.0011251410001023032,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0003944420000152604,
+          "exclusive_s": 0.0003944420000152604,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.8646315920000234,
+          "exclusive_s": 0.8646315920000234,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 1.183370909000132,
+          "exclusive_s": 0.3187393170001087,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 2.769658960000015,
+          "exclusive_s": 0.3773232719995576,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 731.37890625,
+      "export_success": true,
+      "output_mib": 16.948124885559082,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 2,
+      "export_peak_rss_mib": 624.30859375,
+      "stage_peak_rss_mib": {
+        "export_total": 624.30859375,
+        "image_collection": 428.90625,
+        "model_collection": 431.47265625,
+        "texture_publish": 624.30859375,
+        "resize": 624.30859375,
+        "image_save": 618.9609375,
+        "model_export": 562.7578125,
+        "model_encoder": 562.7578125
+      }
+    },
+    {
+      "objects": 5000,
+      "triangles": 60000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared4k",
+      "format": "GLTF",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 428.5859375,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared4k-5000-GLTF-0-g0pkrzcn/case/output/Scene Collection.gltf",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.010102408999955514,
+          "exclusive_s": 0.010102408999955514,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.004064429000209202,
+          "exclusive_s": 0.004064429000209202,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.00516214899971601,
+          "exclusive_s": 0.00516214899971601,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 8.410399959757342e-05,
+          "exclusive_s": 8.410399959757342e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.6474215779999213,
+          "exclusive_s": 0.6474215779999213,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 1.2050104880004255,
+          "exclusive_s": 0.5575889100005043,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 1.2062570869998126,
+          "exclusive_s": 0.0012465989993870608,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.00031515499995293794,
+          "exclusive_s": 0.00031515499995293794,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 1.0403628280000703,
+          "exclusive_s": 1.0403628280000703,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 1.3475404559999333,
+          "exclusive_s": 0.30717762799986303,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 2.936562636999952,
+          "exclusive_s": 0.3630368480007746,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 726.30859375,
+      "export_success": true,
+      "model_texture_count": 1,
+      "model_image_count": 1,
+      "output_mib": 13.856033325195312,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 0,
+      "export_peak_rss_mib": 686.69140625,
+      "stage_peak_rss_mib": {
+        "export_total": 686.69140625,
+        "image_collection": 428.68359375,
+        "model_collection": 431.34375,
+        "texture_publish": 686.69140625,
+        "resize": 686.69140625,
+        "image_save": 617.484375,
+        "model_export": 533.16796875,
+        "model_encoder": 533.16796875
+      }
+    },
+    {
+      "objects": 5000,
+      "triangles": 60000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared4k",
+      "format": "GLTF",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 425.05859375,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared4k-5000-GLTF-1-d2h973pc/case/output/Scene Collection.gltf",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.010274283999933687,
+          "exclusive_s": 0.010274283999933687,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.004108774000087578,
+          "exclusive_s": 0.004108774000087578,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.004998668000098405,
+          "exclusive_s": 0.004998668000098405,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 8.262200026365463e-05,
+          "exclusive_s": 8.262200026365463e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.653773590000128,
+          "exclusive_s": 0.653773590000128,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 1.2043562899998506,
+          "exclusive_s": 0.5505826999997225,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 1.2054909749999752,
+          "exclusive_s": 0.0011346850001245912,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.00035974100001112674,
+          "exclusive_s": 0.00035974100001112674,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.955382218000068,
+          "exclusive_s": 0.955382218000068,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 1.2594260010000653,
+          "exclusive_s": 0.30404378299999735,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 2.8348489889999655,
+          "exclusive_s": 0.3501079239995306,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 722.82421875,
+      "export_success": true,
+      "model_texture_count": 1,
+      "model_image_count": 1,
+      "output_mib": 13.856033325195312,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 1,
+      "export_peak_rss_mib": 616.86328125,
+      "stage_peak_rss_mib": {
+        "export_total": 616.86328125,
+        "image_collection": 425.5390625,
+        "naming": 425.82421875,
+        "texture_publish": 616.86328125,
+        "resize": 616.86328125,
+        "image_save": 611.953125,
+        "model_export": 528.5234375,
+        "model_encoder": 528.5234375
+      }
+    },
+    {
+      "objects": 5000,
+      "triangles": 60000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared4k",
+      "format": "GLTF",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 429.20703125,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared4k-5000-GLTF-2-pj5d6y4w/case/output/Scene Collection.gltf",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.010351367000112077,
+          "exclusive_s": 0.010351367000112077,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.00445905100013988,
+          "exclusive_s": 0.00445905100013988,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.005372868999984348,
+          "exclusive_s": 0.005372868999984348,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 8.303300000989111e-05,
+          "exclusive_s": 8.303300000989111e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.6951678270002049,
+          "exclusive_s": 0.6951678270002049,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 1.267734173000008,
+          "exclusive_s": 0.5725663459998032,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 1.269188619999568,
+          "exclusive_s": 0.0014544469995598774,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0003752940001504612,
+          "exclusive_s": 0.0003752940001504612,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.9956982469998366,
+          "exclusive_s": 0.9956982469998366,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 1.3076353050000762,
+          "exclusive_s": 0.31193705800023963,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 2.958769041999858,
+          "exclusive_s": 0.3613035029998173,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 723.23046875,
+      "export_success": true,
+      "model_texture_count": 1,
+      "model_image_count": 1,
+      "output_mib": 13.856033325195312,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 2,
+      "export_peak_rss_mib": 684.26171875,
+      "stage_peak_rss_mib": {
+        "export_total": 684.26171875,
+        "image_collection": 429.4375,
+        "model_collection": 429.96484375,
+        "texture_publish": 684.26171875,
+        "resize": 684.26171875,
+        "image_save": 618.57421875,
+        "model_export": 535.5078125,
+        "model_encoder": 535.5078125
+      }
+    },
+    {
+      "objects": 5000,
+      "triangles": 60000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared8k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 438.46484375,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared8k-5000-FBX-0-yi0z3dhq/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.00915164600019125,
+          "exclusive_s": 0.00915164600019125,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.004137605999858351,
+          "exclusive_s": 0.004137605999858351,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.005054550000295421,
+          "exclusive_s": 0.005054550000295421,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 8.557599994674092e-05,
+          "exclusive_s": 8.557599994674092e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.548708071999954,
+          "exclusive_s": 0.548708071999954,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 2.3887943439999617,
+          "exclusive_s": 1.8400862720000077,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 2.3898929749998388,
+          "exclusive_s": 0.0010986309998770594,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0003353249999236141,
+          "exclusive_s": 0.0003353249999236141,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.6789312220003012,
+          "exclusive_s": 0.6789312220003012,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 0.9969416720000481,
+          "exclusive_s": 0.3180104499997469,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 4.843684644000405,
+          "exclusive_s": 1.4380852940003024,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 1822.5625,
+      "export_success": true,
+      "output_mib": 15.746049880981445,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 0,
+      "export_peak_rss_mib": 1226.09375,
+      "stage_peak_rss_mib": {
+        "export_total": 1226.09375,
+        "image_collection": 438.9921875,
+        "naming": 439.234375,
+        "texture_publish": 1226.09375,
+        "resize": 1226.09375,
+        "image_save": 796.42578125,
+        "model_export": 760.02734375,
+        "model_encoder": 760.02734375
+      }
+    },
+    {
+      "objects": 5000,
+      "triangles": 60000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared8k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 436.578125,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared8k-5000-FBX-1-nzqzhscm/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.010986266000145406,
+          "exclusive_s": 0.010986266000145406,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.003984023999691999,
+          "exclusive_s": 0.003984023999691999,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.005088354999770672,
+          "exclusive_s": 0.005088354999770672,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 8.952200005296618e-05,
+          "exclusive_s": 8.952200005296618e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.5719210120000753,
+          "exclusive_s": 0.5719210120000753,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 2.4310098750002,
+          "exclusive_s": 1.8590888630001245,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 2.4320794240002215,
+          "exclusive_s": 0.0010695490000216523,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.00033101899998655426,
+          "exclusive_s": 0.00033101899998655426,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.7340029740003047,
+          "exclusive_s": 0.7340029740003047,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 1.0614055070000177,
+          "exclusive_s": 0.327402532999713,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 5.001035143000081,
+          "exclusive_s": 1.4870710260001943,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 1818.203125,
+      "export_success": true,
+      "output_mib": 15.746049880981445,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 1,
+      "export_peak_rss_mib": 1211.1015625,
+      "stage_peak_rss_mib": {
+        "export_total": 1211.1015625,
+        "image_collection": 437.09765625,
+        "naming": 439.3515625,
+        "texture_publish": 1211.1015625,
+        "resize": 1211.1015625,
+        "image_save": 796.734375,
+        "model_export": 758.734375,
+        "model_encoder": 758.734375
+      }
+    },
+    {
+      "objects": 5000,
+      "triangles": 60000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared8k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 433.91796875,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared8k-5000-FBX-2-yew9rakt/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.011562906000108342,
+          "exclusive_s": 0.011562906000108342,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.004245916999934707,
+          "exclusive_s": 0.004245916999934707,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.0051192870000704715,
+          "exclusive_s": 0.0051192870000704715,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 8.365400026377756e-05,
+          "exclusive_s": 8.365400026377756e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.5934883889999583,
+          "exclusive_s": 0.5934883889999583,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 2.487797795000006,
+          "exclusive_s": 1.8943094060000476,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 2.4891283889996885,
+          "exclusive_s": 0.0013305939996826055,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.00042160199973295676,
+          "exclusive_s": 0.00042160199973295676,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.7297026410001308,
+          "exclusive_s": 0.7297026410001308,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 1.0582404880001377,
+          "exclusive_s": 0.3285378470000069,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 5.052156523999656,
+          "exclusive_s": 1.4833542809997198,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 1810.859375,
+      "export_success": true,
+      "output_mib": 15.746049880981445,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 2,
+      "export_peak_rss_mib": 1224.96875,
+      "stage_peak_rss_mib": {
+        "export_total": 1224.96875,
+        "image_collection": 434.234375,
+        "model_collection": 436.671875,
+        "texture_publish": 1224.96875,
+        "resize": 1224.96875,
+        "image_save": 795.47265625,
+        "model_export": 756.20703125,
+        "model_encoder": 756.20703125
+      }
+    },
+    {
+      "objects": 5000,
+      "triangles": 60000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared8k",
+      "format": "GLTF",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 435.046875,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared8k-5000-GLTF-0-6ydjd8ti/case/output/Scene Collection.gltf",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.012328303999765922,
+          "exclusive_s": 0.012328303999765922,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.004094672000064747,
+          "exclusive_s": 0.004094672000064747,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.005049310999766021,
+          "exclusive_s": 0.005049310999766021,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 8.388300011574756e-05,
+          "exclusive_s": 8.388300011574756e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.5721961569997802,
+          "exclusive_s": 0.5721961569997802,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 2.429915016999985,
+          "exclusive_s": 1.8577188600002046,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 2.4308431670001482,
+          "exclusive_s": 0.0009281500001634413,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0003521190001265495,
+          "exclusive_s": 0.0003521190001265495,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 1.054589802999999,
+          "exclusive_s": 1.054589802999999,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 1.3580595900002663,
+          "exclusive_s": 0.3034697870002674,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 5.2686347719995865,
+          "exclusive_s": 1.457823725999333,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 1822.80078125,
+      "export_success": true,
+      "model_texture_count": 1,
+      "model_image_count": 1,
+      "output_mib": 12.653958320617676,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 0,
+      "export_peak_rss_mib": 1183.75,
+      "stage_peak_rss_mib": {
+        "export_total": 1183.75,
+        "image_collection": 437.57421875,
+        "naming": 437.8125,
+        "texture_publish": 1183.75,
+        "resize": 1183.75,
+        "image_save": 795.3828125,
+        "model_export": 728.4296875,
+        "model_encoder": 728.34765625
+      }
+    },
+    {
+      "objects": 5000,
+      "triangles": 60000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared8k",
+      "format": "GLTF",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 439.84375,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared8k-5000-GLTF-1-s45veo03/case/output/Scene Collection.gltf",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.011352965000241966,
+          "exclusive_s": 0.011352965000241966,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.004129284000100597,
+          "exclusive_s": 0.004129284000100597,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.005245932999969227,
+          "exclusive_s": 0.005245932999969227,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 8.524599979864433e-05,
+          "exclusive_s": 8.524599979864433e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.5638464759999806,
+          "exclusive_s": 0.5638464759999806,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 2.3858506280002985,
+          "exclusive_s": 1.8220041520003178,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 2.3868227269999807,
+          "exclusive_s": 0.0009720989996822027,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0004623449999598961,
+          "exclusive_s": 0.0004623449999598961,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.9416385220001757,
+          "exclusive_s": 0.9416385220001757,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 1.2449650480002674,
+          "exclusive_s": 0.3033265260000917,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 5.08822882800041,
+          "exclusive_s": 1.435165280000092,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 1814.4296875,
+      "export_success": true,
+      "model_texture_count": 1,
+      "model_image_count": 1,
+      "output_mib": 12.653958320617676,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 1,
+      "export_peak_rss_mib": 1222.3828125,
+      "stage_peak_rss_mib": {
+        "export_total": 1222.3828125,
+        "image_collection": 440.2421875,
+        "naming": 440.609375,
+        "texture_publish": 1222.3828125,
+        "resize": 1222.3828125,
+        "image_save": 798.015625,
+        "model_export": 732.31640625,
+        "model_encoder": 732.31640625
+      }
+    },
+    {
+      "objects": 5000,
+      "triangles": 60000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared8k",
+      "format": "GLTF",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 431.046875,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared8k-5000-GLTF-2-798ub2uy/case/output/Scene Collection.gltf",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.012375241999961872,
+          "exclusive_s": 0.012375241999961872,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.00447506099999373,
+          "exclusive_s": 0.00447506099999373,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.005476659999658295,
+          "exclusive_s": 0.005476659999658295,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 0.00010502500026632333,
+          "exclusive_s": 0.00010502500026632333,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.5979268139999476,
+          "exclusive_s": 0.5979268139999476,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 2.5162771550003526,
+          "exclusive_s": 1.918350341000405,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 2.5173686230000385,
+          "exclusive_s": 0.0010914679996858467,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.00033191400007126504,
+          "exclusive_s": 0.00033191400007126504,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.9830122250000386,
+          "exclusive_s": 0.9830122250000386,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 1.2928724550001789,
+          "exclusive_s": 0.3098602300001403,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 5.4373787710001125,
+          "exclusive_s": 1.6043737909999436,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 1812.80078125,
+      "export_success": true,
+      "model_texture_count": 1,
+      "model_image_count": 1,
+      "output_mib": 12.653958320617676,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 2,
+      "export_peak_rss_mib": 1223.625,
+      "stage_peak_rss_mib": {
+        "export_total": 1223.625,
+        "image_collection": 431.73828125,
+        "naming": 431.8125,
+        "texture_publish": 1223.625,
+        "resize": 1223.625,
+        "image_save": 793.26171875,
+        "model_export": 726.796875,
+        "model_encoder": 725.921875
+      }
+    },
+    {
+      "objects": 5000,
+      "triangles": 60000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "udim4k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 430.453125,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/udim4k-5000-FBX-0-6qlaqi3o/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.01045829099984985,
+          "exclusive_s": 0.01045829099984985,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.004193945999759308,
+          "exclusive_s": 0.004193945999759308,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.005410422999830189,
+          "exclusive_s": 0.005410422999830189,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 0.366562077999788,
+          "exclusive_s": 0.366562077999788,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 6.986884343999918,
+          "exclusive_s": 6.986884343999918,
+          "calls": 3
+        },
+        "resize": {
+          "inclusive_s": 8.082194226999945,
+          "exclusive_s": 1.0953098830000272,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 8.08370346799984,
+          "exclusive_s": 0.0015092409998942458,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0008379690002584539,
+          "exclusive_s": 0.0008379690002584539,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.7294502779996037,
+          "exclusive_s": 0.7294502779996037,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 1.03803885599973,
+          "exclusive_s": 0.3085885780001263,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 9.512605394000275,
+          "exclusive_s": 0.0034003630012193753,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 938.90625,
+      "export_success": true,
+      "output_mib": 30.313627243041992,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 0,
+      "export_peak_rss_mib": 939.0,
+      "stage_peak_rss_mib": {
+        "export_total": 939.0,
+        "image_collection": 430.9453125,
+        "naming": 431.21875,
+        "analysis": 616.953125,
+        "texture_publish": 939.0,
+        "resize": 939.0,
+        "image_save": 939.0,
+        "model_export": 632.87890625,
+        "model_encoder": 632.87890625
+      }
+    },
+    {
+      "objects": 5000,
+      "triangles": 60000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "udim4k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 426.68359375,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/udim4k-5000-FBX-1-3pqs2dkn/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.009811273999730474,
+          "exclusive_s": 0.009811273999730474,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.004127893000259064,
+          "exclusive_s": 0.004127893000259064,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.005256881000150315,
+          "exclusive_s": 0.005256881000150315,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 0.369999235999785,
+          "exclusive_s": 0.369999235999785,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 6.928849720999551,
+          "exclusive_s": 6.928849720999551,
+          "calls": 3
+        },
+        "resize": {
+          "inclusive_s": 8.006489552999938,
+          "exclusive_s": 1.0776398320003864,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 8.008145379000325,
+          "exclusive_s": 0.0016558260003876057,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0007002540000939916,
+          "exclusive_s": 0.0007002540000939916,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.6602263630002199,
+          "exclusive_s": 0.6602263630002199,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 0.9645352340003228,
+          "exclusive_s": 0.30430887100010295,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 9.365908895999837,
+          "exclusive_s": 0.003332744999170245,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 937.32421875,
+      "export_success": true,
+      "output_mib": 30.313627243041992,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 1,
+      "export_peak_rss_mib": 937.27734375,
+      "stage_peak_rss_mib": {
+        "export_total": 937.27734375,
+        "image_collection": 426.98828125,
+        "naming": 429.4375,
+        "analysis": 607.1796875,
+        "texture_publish": 937.27734375,
+        "resize": 937.27734375,
+        "image_save": 937.27734375,
+        "model_export": 630.66015625,
+        "model_encoder": 630.66015625
+      }
+    },
+    {
+      "objects": 5000,
+      "triangles": 60000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "udim4k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 431.0078125,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/udim4k-5000-FBX-2-glps6b12/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.009979165000004286,
+          "exclusive_s": 0.009979165000004286,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.00481995200016172,
+          "exclusive_s": 0.00481995200016172,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.005573293999987072,
+          "exclusive_s": 0.005573293999987072,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 0.3741514059997826,
+          "exclusive_s": 0.3741514059997826,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 7.081969718000437,
+          "exclusive_s": 7.081969718000437,
+          "calls": 3
+        },
+        "resize": {
+          "inclusive_s": 8.20245938700009,
+          "exclusive_s": 1.120489668999653,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 8.204304753999622,
+          "exclusive_s": 0.0018453669995324162,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0008538710003449523,
+          "exclusive_s": 0.0008538710003449523,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.7448362339996493,
+          "exclusive_s": 0.7448362339996493,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 1.0616622389998156,
+          "exclusive_s": 0.31682600500016633,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 9.6649139619999,
+          "exclusive_s": 0.0035692810001819453,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 936.3671875,
+      "export_success": true,
+      "output_mib": 30.313627243041992,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 2,
+      "export_peak_rss_mib": 936.390625,
+      "stage_peak_rss_mib": {
+        "export_total": 936.390625,
+        "image_collection": 431.375,
+        "naming": 431.76953125,
+        "analysis": 597.5,
+        "texture_publish": 936.390625,
+        "resize": 936.390625,
+        "image_save": 936.390625,
+        "model_export": 629.328125,
+        "model_encoder": 629.328125
+      }
+    },
+    {
+      "objects": 5000,
+      "triangles": 60000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "udim4k",
+      "format": "GLTF",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 430.15625,
+      "severity": [
+        "WARNING"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection; model not exported; 1 failed: Model: Error: Python: Traceback (most recent call last):\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/__init__.py\", line 1370, in execute\n    res = gltf2_blender_export.save(context, export_settings)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 37, in save\n    json, buffer = __export(export_settings)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 73, in __export\n    __detect_animated_extensions(exporter.glTF.to_dict(), export_settings)\n                                 ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/io/com/gltf2_io.py\", line 1198, in to_dict\n    result[\"materials\"] = from_union([lambda x: from_list(lambda x: to_class(Material, x), x), from_none],\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/io/com/gltf2_io.py\", line 48, in from_union\n    assert False\n           ^^^^^\nAssertionError\nLocation: /tmp/blender-4.5.3-linux-x64/4.5/scripts/modules/bpy/ops.py:109\n",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.00942439300024489,
+          "exclusive_s": 0.00942439300024489,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.004018386999632639,
+          "exclusive_s": 0.004018386999632639,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.005176706999918679,
+          "exclusive_s": 0.005176706999918679,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 0.3593955830001505,
+          "exclusive_s": 0.3593955830001505,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 6.9727890550002485,
+          "exclusive_s": 6.9727890550002485,
+          "calls": 3
+        },
+        "resize": {
+          "inclusive_s": 8.129153097999733,
+          "exclusive_s": 1.1563640429994848,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 8.132853234999857,
+          "exclusive_s": 0.0037001370001235045,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0022078310003053048,
+          "exclusive_s": 0.0022078310003053048,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.7665857229999347,
+          "exclusive_s": 0.7665857229999347,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 1.0747228999998697,
+          "exclusive_s": 0.30813717699993504,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 9.591099541999938,
+          "exclusive_s": 0.0033005059999595687,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 938.9609375,
+      "export_success": false,
+      "output_mib": 26.7315616607666,
+      "validated": false,
+      "textures_validated": true,
+      "repeat": 0,
+      "export_peak_rss_mib": 939.09765625,
+      "stage_peak_rss_mib": {
+        "export_total": 939.09765625,
+        "image_collection": 430.5390625,
+        "naming": 430.921875,
+        "analysis": 606.66015625,
+        "texture_publish": 939.09765625,
+        "resize": 939.09765625,
+        "image_save": 939.09765625,
+        "bind": 550.47265625,
+        "model_export": 593.17578125,
+        "model_encoder": 593.17578125
+      }
+    },
+    {
+      "objects": 5000,
+      "triangles": 60000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "udim4k",
+      "format": "GLTF",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 427.78125,
+      "severity": [
+        "WARNING"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection; model not exported; 1 failed: Model: Error: Python: Traceback (most recent call last):\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/__init__.py\", line 1370, in execute\n    res = gltf2_blender_export.save(context, export_settings)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 37, in save\n    json, buffer = __export(export_settings)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 73, in __export\n    __detect_animated_extensions(exporter.glTF.to_dict(), export_settings)\n                                 ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/io/com/gltf2_io.py\", line 1198, in to_dict\n    result[\"materials\"] = from_union([lambda x: from_list(lambda x: to_class(Material, x), x), from_none],\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/io/com/gltf2_io.py\", line 48, in from_union\n    assert False\n           ^^^^^\nAssertionError\nLocation: /tmp/blender-4.5.3-linux-x64/4.5/scripts/modules/bpy/ops.py:109\n",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.009328009000000748,
+          "exclusive_s": 0.009328009000000748,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.004079986999840912,
+          "exclusive_s": 0.004079986999840912,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.0053095229995960835,
+          "exclusive_s": 0.0053095229995960835,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 0.36650179999969623,
+          "exclusive_s": 0.36650179999969623,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 7.034985860999768,
+          "exclusive_s": 7.034985860999768,
+          "calls": 3
+        },
+        "resize": {
+          "inclusive_s": 8.14984662300003,
+          "exclusive_s": 1.1148607620002622,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 8.151694914000018,
+          "exclusive_s": 0.001848290999987512,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.001197459000195522,
+          "exclusive_s": 0.001197459000195522,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.7076949629999945,
+          "exclusive_s": 0.7076949629999945,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 1.0270048190000125,
+          "exclusive_s": 0.31930985600001804,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 9.568660935000025,
+          "exclusive_s": 0.003544424000665458,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 933.80859375,
+      "export_success": false,
+      "output_mib": 26.7315616607666,
+      "validated": false,
+      "textures_validated": true,
+      "repeat": 1,
+      "export_peak_rss_mib": 933.87890625,
+      "stage_peak_rss_mib": {
+        "export_total": 933.87890625,
+        "image_collection": 428.21875,
+        "naming": 428.546875,
+        "analysis": 614.2734375,
+        "texture_publish": 933.87890625,
+        "resize": 933.87890625,
+        "image_save": 933.87890625,
+        "model_export": 588.390625,
+        "model_encoder": 588.390625
+      }
+    },
+    {
+      "objects": 5000,
+      "triangles": 60000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "udim4k",
+      "format": "GLTF",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 430.9140625,
+      "severity": [
+        "WARNING"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection; model not exported; 1 failed: Model: Error: Python: Traceback (most recent call last):\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/__init__.py\", line 1370, in execute\n    res = gltf2_blender_export.save(context, export_settings)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 37, in save\n    json, buffer = __export(export_settings)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 73, in __export\n    __detect_animated_extensions(exporter.glTF.to_dict(), export_settings)\n                                 ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/io/com/gltf2_io.py\", line 1198, in to_dict\n    result[\"materials\"] = from_union([lambda x: from_list(lambda x: to_class(Material, x), x), from_none],\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/io/com/gltf2_io.py\", line 48, in from_union\n    assert False\n           ^^^^^\nAssertionError\nLocation: /tmp/blender-4.5.3-linux-x64/4.5/scripts/modules/bpy/ops.py:109\n",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.013118710000071587,
+          "exclusive_s": 0.013118710000071587,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.004094118000011804,
+          "exclusive_s": 0.004094118000011804,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.005078402999970422,
+          "exclusive_s": 0.005078402999970422,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 0.37991557400027887,
+          "exclusive_s": 0.37991557400027887,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 7.383795940000255,
+          "exclusive_s": 7.383795940000255,
+          "calls": 3
+        },
+        "resize": {
+          "inclusive_s": 8.529518423999889,
+          "exclusive_s": 1.1457224839996343,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 8.534135062000132,
+          "exclusive_s": 0.004616638000243256,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0024143400000866677,
+          "exclusive_s": 0.0024143400000866677,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 0.7140848029998779,
+          "exclusive_s": 0.7140848029998779,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 1.0453003140000874,
+          "exclusive_s": 0.3312155110002095,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 9.98732728899995,
+          "exclusive_s": 0.0032707679993109195,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 937.7578125,
+      "export_success": false,
+      "output_mib": 26.7315616607666,
+      "validated": false,
+      "textures_validated": true,
+      "repeat": 2,
+      "export_peak_rss_mib": 937.79296875,
+      "stage_peak_rss_mib": {
+        "export_total": 937.79296875,
+        "image_collection": 431.3359375,
+        "naming": 431.6796875,
+        "analysis": 553.26953125,
+        "texture_publish": 937.79296875,
+        "resize": 937.79296875,
+        "image_save": 937.79296875,
+        "model_export": 594.6953125,
+        "model_encoder": 592.55859375
+      }
+    },
+    {
+      "objects": 10000,
+      "triangles": 120000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared4k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 593.33984375,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared4k-10000-FBX-0-115wmh_t/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.021749428000021,
+          "exclusive_s": 0.021749428000021,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.008369012999992265,
+          "exclusive_s": 0.008369012999992265,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.010007900999880803,
+          "exclusive_s": 0.010007900999880803,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 8.714799969311571e-05,
+          "exclusive_s": 8.714799969311571e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.6694149879999713,
+          "exclusive_s": 0.6694149879999713,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 1.2632439090002663,
+          "exclusive_s": 0.5938289210002949,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 1.2649838149995958,
+          "exclusive_s": 0.001739905999329494,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0003754640001716325,
+          "exclusive_s": 0.0003754640001716325,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 1.9812701169998945,
+          "exclusive_s": 1.9812701169998945,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 3.2935932420000427,
+          "exclusive_s": 1.3123231250001481,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 4.965591480000057,
+          "exclusive_s": 0.3664254690006601,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 846.3359375,
+      "export_success": true,
+      "output_mib": 20.514866828918457,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 0,
+      "export_peak_rss_mib": 846.5859375,
+      "stage_peak_rss_mib": {
+        "export_total": 846.5859375,
+        "image_collection": 594.0,
+        "model_collection": 594.70703125,
+        "naming": 594.7265625,
+        "texture_publish": 846.5859375,
+        "resize": 846.5859375,
+        "image_save": 776.86328125,
+        "model_export": 776.3046875,
+        "model_encoder": 776.3046875
+      }
+    },
+    {
+      "objects": 10000,
+      "triangles": 120000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared4k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 589.171875,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared4k-10000-FBX-1-edugmpo0/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.02299675299991577,
+          "exclusive_s": 0.02299675299991577,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.008696981999946729,
+          "exclusive_s": 0.008696981999946729,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.010048246000224026,
+          "exclusive_s": 0.010048246000224026,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 8.566599990444956e-05,
+          "exclusive_s": 8.566599990444956e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.6550663430002714,
+          "exclusive_s": 0.6550663430002714,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 1.2548094249996211,
+          "exclusive_s": 0.5997430819993497,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 1.2579621350000707,
+          "exclusive_s": 0.003152710000449588,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0004926880001221434,
+          "exclusive_s": 0.0004926880001221434,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 1.9110530910002126,
+          "exclusive_s": 1.9110530910002126,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 3.134145030000127,
+          "exclusive_s": 1.2230919389999144,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 4.8387080170000445,
+          "exclusive_s": 0.40428051699973366,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 844.14453125,
+      "export_success": true,
+      "output_mib": 20.514866828918457,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 1,
+      "export_peak_rss_mib": 840.39453125,
+      "stage_peak_rss_mib": {
+        "export_total": 840.39453125,
+        "image_collection": 590.15625,
+        "model_collection": 590.53515625,
+        "naming": 590.55859375,
+        "texture_publish": 840.39453125,
+        "resize": 840.39453125,
+        "image_save": 774.65625,
+        "model_export": 773.91015625,
+        "model_encoder": 773.91015625
+      }
+    },
+    {
+      "objects": 10000,
+      "triangles": 120000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared4k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 586.703125,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared4k-10000-FBX-2-44mllhbf/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.01744992900012221,
+          "exclusive_s": 0.01744992900012221,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.00745698499986247,
+          "exclusive_s": 0.00745698499986247,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.010585168000034173,
+          "exclusive_s": 0.010585168000034173,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 8.999300007417332e-05,
+          "exclusive_s": 8.999300007417332e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.6044862769999781,
+          "exclusive_s": 0.6044862769999781,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 1.1410329219997948,
+          "exclusive_s": 0.5365466449998166,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 1.1427133900001536,
+          "exclusive_s": 0.0016804680003588146,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0003496350000204984,
+          "exclusive_s": 0.0003496350000204984,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 1.7182736009999644,
+          "exclusive_s": 1.7182736009999644,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 2.8872496049998517,
+          "exclusive_s": 1.1689760039998873,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 4.423166089000006,
+          "exclusive_s": 0.3572713839998869,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 841.49609375,
+      "export_success": true,
+      "output_mib": 20.514866828918457,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 2,
+      "export_peak_rss_mib": 775.203125,
+      "stage_peak_rss_mib": {
+        "export_total": 775.203125,
+        "image_collection": 587.37109375,
+        "model_collection": 588.06640625,
+        "naming": 588.09375,
+        "texture_publish": 775.203125,
+        "resize": 775.203125,
+        "image_save": 772.16015625,
+        "model_export": 771.83984375,
+        "model_encoder": 771.83984375
+      }
+    },
+    {
+      "objects": 10000,
+      "triangles": 120000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared4k",
+      "format": "GLTF",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 585.66796875,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared4k-10000-GLTF-0-hczjg9n9/case/output/Scene Collection.gltf",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.01865526699975817,
+          "exclusive_s": 0.01865526699975817,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.00804092699991088,
+          "exclusive_s": 0.00804092699991088,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.01083802100038156,
+          "exclusive_s": 0.01083802100038156,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 8.234200004153536e-05,
+          "exclusive_s": 8.234200004153536e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.6439707259996794,
+          "exclusive_s": 0.6439707259996794,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 1.1850121950001267,
+          "exclusive_s": 0.5410414690004473,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 1.186658141999942,
+          "exclusive_s": 0.0016459469998153509,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0005094409998491756,
+          "exclusive_s": 0.0005094409998491756,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 2.3220559629999116,
+          "exclusive_s": 2.3220559629999116,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 3.477026743999886,
+          "exclusive_s": 1.1549707809999745,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 5.0704755819997445,
+          "exclusive_s": 0.36866469799997503,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 842.82421875,
+      "export_success": true,
+      "model_texture_count": 1,
+      "model_image_count": 1,
+      "output_mib": 14.35013198852539,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 0,
+      "export_peak_rss_mib": 833.9609375,
+      "stage_peak_rss_mib": {
+        "export_total": 833.9609375,
+        "image_collection": 586.44140625,
+        "model_collection": 587.03125,
+        "naming": 587.0546875,
+        "texture_publish": 833.9609375,
+        "resize": 833.9609375,
+        "image_save": 772.57421875,
+        "model_export": 710.8359375,
+        "model_encoder": 710.8359375
+      }
+    },
+    {
+      "objects": 10000,
+      "triangles": 120000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared4k",
+      "format": "GLTF",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 585.265625,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared4k-10000-GLTF-1-_a67h1s2/case/output/Scene Collection.gltf",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.01892677800015008,
+          "exclusive_s": 0.01892677800015008,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.00929510699961611,
+          "exclusive_s": 0.00929510699961611,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.010941363000256388,
+          "exclusive_s": 0.010941363000256388,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 8.209199995690142e-05,
+          "exclusive_s": 8.209199995690142e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.686814031999802,
+          "exclusive_s": 0.686814031999802,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 1.2581004329999814,
+          "exclusive_s": 0.5712864010001795,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 1.2595059260002017,
+          "exclusive_s": 0.0014054930002203037,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.001529205000224465,
+          "exclusive_s": 0.001529205000224465,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 2.324542357000155,
+          "exclusive_s": 2.324542357000155,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 3.585296196999934,
+          "exclusive_s": 1.2607538399997793,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 5.29083011900002,
+          "exclusive_s": 0.40525345099968035,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 840.19140625,
+      "export_success": true,
+      "model_texture_count": 1,
+      "model_image_count": 1,
+      "output_mib": 14.35013198852539,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 1,
+      "export_peak_rss_mib": 839.55078125,
+      "stage_peak_rss_mib": {
+        "export_total": 839.55078125,
+        "image_collection": 586.078125,
+        "model_collection": 586.6328125,
+        "naming": 586.65234375,
+        "texture_publish": 839.55078125,
+        "resize": 839.55078125,
+        "image_save": 770.78125,
+        "model_export": 702.546875,
+        "model_encoder": 702.546875
+      }
+    },
+    {
+      "objects": 10000,
+      "triangles": 120000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared4k",
+      "format": "GLTF",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 582.9921875,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared4k-10000-GLTF-2-3wyga66o/case/output/Scene Collection.gltf",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.021021162000124605,
+          "exclusive_s": 0.021021162000124605,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.008436832000370487,
+          "exclusive_s": 0.008436832000370487,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.010279700999944907,
+          "exclusive_s": 0.010279700999944907,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 8.576600021115155e-05,
+          "exclusive_s": 8.576600021115155e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.7076082429998678,
+          "exclusive_s": 0.7076082429998678,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 1.2607876749998468,
+          "exclusive_s": 0.553179431999979,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 1.2620411860002605,
+          "exclusive_s": 0.0012535110004137096,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.00032959700001811143,
+          "exclusive_s": 0.00032959700001811143,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 2.2369085740001537,
+          "exclusive_s": 2.2369085740001537,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 3.4259312620001765,
+          "exclusive_s": 1.1890226880000228,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 5.11494772099968,
+          "exclusive_s": 0.38682221499857405,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 839.7890625,
+      "export_success": true,
+      "model_texture_count": 1,
+      "model_image_count": 1,
+      "output_mib": 14.35013198852539,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 2,
+      "export_peak_rss_mib": 773.9296875,
+      "stage_peak_rss_mib": {
+        "export_total": 773.9296875,
+        "image_collection": 583.84375,
+        "model_collection": 584.359375,
+        "naming": 584.37890625,
+        "texture_publish": 773.9296875,
+        "resize": 773.9296875,
+        "image_save": 770.44921875,
+        "model_export": 708.46484375,
+        "model_encoder": 708.46484375
+      }
+    },
+    {
+      "objects": 10000,
+      "triangles": 120000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared8k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 592.140625,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared8k-10000-FBX-0-ha64dqxu/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.030212140000003274,
+          "exclusive_s": 0.030212140000003274,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.008115372999782267,
+          "exclusive_s": 0.008115372999782267,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.009984710000026098,
+          "exclusive_s": 0.009984710000026098,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 8.899200020096032e-05,
+          "exclusive_s": 8.899200020096032e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.5677643079998234,
+          "exclusive_s": 0.5677643079998234,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 2.453230268000425,
+          "exclusive_s": 1.8854659600006016,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 2.4542213590002575,
+          "exclusive_s": 0.0009910909998325224,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0003573669996512763,
+          "exclusive_s": 0.0003573669996512763,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 1.7688143210002636,
+          "exclusive_s": 1.7688143210002636,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 2.9550135070003307,
+          "exclusive_s": 1.1861991860000671,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 6.940465678000237,
+          "exclusive_s": 1.4824722299999848,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 1816.34765625,
+      "export_success": true,
+      "output_mib": 19.31279182434082,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 0,
+      "export_peak_rss_mib": 1360.328125,
+      "stage_peak_rss_mib": {
+        "export_total": 1360.328125,
+        "image_collection": 592.95703125,
+        "model_collection": 593.5078125,
+        "naming": 593.52734375,
+        "texture_publish": 1360.328125,
+        "resize": 1360.328125,
+        "image_save": 931.921875,
+        "model_export": 964.4453125,
+        "model_encoder": 964.4453125
+      }
+    },
+    {
+      "objects": 10000,
+      "triangles": 120000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared8k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 594.76953125,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared8k-10000-FBX-1-qthbodb9/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.027638862000003428,
+          "exclusive_s": 0.027638862000003428,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.009130481000283908,
+          "exclusive_s": 0.009130481000283908,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.010577077999641915,
+          "exclusive_s": 0.010577077999641915,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 8.720899995751097e-05,
+          "exclusive_s": 8.720899995751097e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.5900147729998935,
+          "exclusive_s": 0.5900147729998935,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 2.48252218899961,
+          "exclusive_s": 1.8925074159997166,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 2.483779985000183,
+          "exclusive_s": 0.0012577960005728528,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.000405959000090661,
+          "exclusive_s": 0.000405959000090661,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 1.800946741000189,
+          "exclusive_s": 1.800946741000189,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 2.9777275960000225,
+          "exclusive_s": 1.1767808549998335,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 7.019530245000169,
+          "exclusive_s": 1.5101830749999863,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 1814.80859375,
+      "export_success": true,
+      "output_mib": 19.31279182434082,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 1,
+      "export_peak_rss_mib": 1299.5390625,
+      "stage_peak_rss_mib": {
+        "export_total": 1299.5390625,
+        "image_collection": 595.62890625,
+        "model_collection": 596.1328125,
+        "naming": 596.15234375,
+        "texture_publish": 1299.5390625,
+        "resize": 1299.5390625,
+        "image_save": 933.17578125,
+        "model_export": 966.87109375,
+        "model_encoder": 966.87109375
+      }
+    },
+    {
+      "objects": 10000,
+      "triangles": 120000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared8k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 586.26171875,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared8k-10000-FBX-2-cdrnhjip/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.021812881999721867,
+          "exclusive_s": 0.021812881999721867,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.008337171000221133,
+          "exclusive_s": 0.008337171000221133,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.010118638000221836,
+          "exclusive_s": 0.010118638000221836,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 8.272199966086191e-05,
+          "exclusive_s": 8.272199966086191e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.6283135389999188,
+          "exclusive_s": 0.6283135389999188,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 2.5607279390001167,
+          "exclusive_s": 1.932414400000198,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 2.5617571769998904,
+          "exclusive_s": 0.0010292379997736134,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0003873010000461363,
+          "exclusive_s": 0.0003873010000461363,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 1.8125075670000115,
+          "exclusive_s": 1.8125075670000115,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 3.0352038399996673,
+          "exclusive_s": 1.2226962729996558,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 7.060767322000174,
+          "exclusive_s": 1.4230675910007449,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 1818.61328125,
+      "export_success": true,
+      "output_mib": 19.31279182434082,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 2,
+      "export_peak_rss_mib": 1352.5234375,
+      "stage_peak_rss_mib": {
+        "export_total": 1352.5234375,
+        "image_collection": 587.2265625,
+        "model_collection": 587.62890625,
+        "naming": 587.65234375,
+        "texture_publish": 1352.5234375,
+        "resize": 1352.5234375,
+        "image_save": 922.421875,
+        "model_export": 960.97265625,
+        "model_encoder": 960.97265625
+      }
+    },
+    {
+      "objects": 10000,
+      "triangles": 120000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared8k",
+      "format": "GLTF",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 590.9765625,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared8k-10000-GLTF-0-t82ii9nv/case/output/Scene Collection.gltf",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.02318800300008661,
+          "exclusive_s": 0.02318800300008661,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.009716827999909583,
+          "exclusive_s": 0.009716827999909583,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.010535064000123384,
+          "exclusive_s": 0.010535064000123384,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 8.480499991492252e-05,
+          "exclusive_s": 8.480499991492252e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.5884692740000901,
+          "exclusive_s": 0.5884692740000901,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 2.4906677669996498,
+          "exclusive_s": 1.9021984929995597,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 2.491608205000375,
+          "exclusive_s": 0.0009404380007254076,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0003480440000203089,
+          "exclusive_s": 0.0003480440000203089,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 2.4272546930001226,
+          "exclusive_s": 2.4272546930001226,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 3.6053048220001074,
+          "exclusive_s": 1.1780501289999847,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 7.706433712000035,
+          "exclusive_s": 1.5656479409994972,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 1812.1015625,
+      "export_success": true,
+      "model_texture_count": 1,
+      "model_image_count": 1,
+      "output_mib": 13.148056983947754,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 0,
+      "export_peak_rss_mib": 1361.61328125,
+      "stage_peak_rss_mib": {
+        "export_total": 1361.61328125,
+        "image_collection": 592.28125,
+        "model_collection": 592.359375,
+        "naming": 592.3671875,
+        "texture_publish": 1361.61328125,
+        "resize": 1361.61328125,
+        "image_save": 931.24609375,
+        "model_export": 898.50390625,
+        "model_encoder": 898.50390625
+      }
+    },
+    {
+      "objects": 10000,
+      "triangles": 120000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared8k",
+      "format": "GLTF",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 589.4140625,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared8k-10000-GLTF-1-s_8imvzy/case/output/Scene Collection.gltf",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.023779595000178233,
+          "exclusive_s": 0.023779595000178233,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.009272139999666251,
+          "exclusive_s": 0.009272139999666251,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.01109427900019,
+          "exclusive_s": 0.01109427900019,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 8.933199978855555e-05,
+          "exclusive_s": 8.933199978855555e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.6189984220000042,
+          "exclusive_s": 0.6189984220000042,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 2.489457143999971,
+          "exclusive_s": 1.8704587219999667,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 2.490632879000259,
+          "exclusive_s": 0.001175735000288114,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.00030927600028007873,
+          "exclusive_s": 0.00030927600028007873,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 2.246236245000091,
+          "exclusive_s": 2.246236245000091,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 3.421322795999913,
+          "exclusive_s": 1.175086550999822,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 7.452109222000217,
+          "exclusive_s": 1.4956089249999422,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 1814.125,
+      "export_success": true,
+      "model_texture_count": 1,
+      "model_image_count": 1,
+      "output_mib": 13.148056983947754,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 1,
+      "export_peak_rss_mib": 1354.47265625,
+      "stage_peak_rss_mib": {
+        "export_total": 1354.47265625,
+        "image_collection": 590.71484375,
+        "naming": 590.80078125,
+        "texture_publish": 1354.47265625,
+        "resize": 1354.47265625,
+        "image_save": 925.63671875,
+        "model_export": 897.4921875,
+        "model_encoder": 897.4921875
+      }
+    },
+    {
+      "objects": 10000,
+      "triangles": 120000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "shared8k",
+      "format": "GLTF",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 587.5078125,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/shared8k-10000-GLTF-2-h6yim_m6/case/output/Scene Collection.gltf",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.022336291000101482,
+          "exclusive_s": 0.022336291000101482,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.008357932999842888,
+          "exclusive_s": 0.008357932999842888,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.010276374999648397,
+          "exclusive_s": 0.010276374999648397,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 8.503599974574172e-05,
+          "exclusive_s": 8.503599974574172e-05,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 0.5953556910003499,
+          "exclusive_s": 0.5953556910003499,
+          "calls": 1
+        },
+        "resize": {
+          "inclusive_s": 2.523764734999986,
+          "exclusive_s": 1.9284090439996362,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 2.5249330489996282,
+          "exclusive_s": 0.0011683139996421232,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0004983650001122442,
+          "exclusive_s": 0.0004983650001122442,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 2.217866526999842,
+          "exclusive_s": 2.217866526999842,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 3.403619492999951,
+          "exclusive_s": 1.1857529660001092,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 7.441610529999707,
+          "exclusive_s": 1.471503988000677,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 1818.578125,
+      "export_success": true,
+      "model_texture_count": 1,
+      "model_image_count": 1,
+      "output_mib": 13.148056983947754,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 2,
+      "export_peak_rss_mib": 1322.78515625,
+      "stage_peak_rss_mib": {
+        "export_total": 1322.78515625,
+        "image_collection": 588.4921875,
+        "model_collection": 588.87890625,
+        "naming": 588.89453125,
+        "texture_publish": 1322.78515625,
+        "resize": 1322.78515625,
+        "image_save": 922.67578125,
+        "model_export": 902.60546875,
+        "model_encoder": 902.60546875
+      }
+    },
+    {
+      "objects": 10000,
+      "triangles": 120000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "udim4k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 581.18359375,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/udim4k-10000-FBX-0-oh95swpr/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.018310655999812298,
+          "exclusive_s": 0.018310655999812298,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.007925627999611606,
+          "exclusive_s": 0.007925627999611606,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.010280913999849872,
+          "exclusive_s": 0.010280913999849872,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 0.3582355179996739,
+          "exclusive_s": 0.3582355179996739,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 7.184355164999943,
+          "exclusive_s": 7.184355164999943,
+          "calls": 3
+        },
+        "resize": {
+          "inclusive_s": 8.318648501000098,
+          "exclusive_s": 1.1342933360001553,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 8.320683733999886,
+          "exclusive_s": 0.002035232999787695,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.001787948000128381,
+          "exclusive_s": 0.001787948000128381,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 1.813823006000348,
+          "exclusive_s": 1.813823006000348,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 2.9722194820001278,
+          "exclusive_s": 1.1583964759997798,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 11.69441453599984,
+          "exclusive_s": 0.0049706560007507505,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 1068.265625,
+      "export_success": true,
+      "output_mib": 33.88036918640137,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 0,
+      "export_peak_rss_mib": 1068.34375,
+      "stage_peak_rss_mib": {
+        "export_total": 1068.34375,
+        "image_collection": 582.03515625,
+        "model_collection": 582.55078125,
+        "naming": 582.5703125,
+        "analysis": 750.30859375,
+        "texture_publish": 1068.34375,
+        "resize": 1068.34375,
+        "image_save": 1068.34375,
+        "model_export": 834.453125,
+        "model_encoder": 834.453125
+      }
+    },
+    {
+      "objects": 10000,
+      "triangles": 120000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "udim4k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 585.3828125,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/udim4k-10000-FBX-1-7y37k0af/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.03222966300018015,
+          "exclusive_s": 0.03222966300018015,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.010376842000368924,
+          "exclusive_s": 0.010376842000368924,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.010823001000062504,
+          "exclusive_s": 0.010823001000062504,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 0.3992530609998539,
+          "exclusive_s": 0.3992530609998539,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 7.251239657999577,
+          "exclusive_s": 7.251239657999577,
+          "calls": 3
+        },
+        "resize": {
+          "inclusive_s": 8.400345120000111,
+          "exclusive_s": 1.1491054620005343,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 8.402940509000018,
+          "exclusive_s": 0.0025953889999073,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.003496409000035783,
+          "exclusive_s": 0.003496409000035783,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 1.8286468149999564,
+          "exclusive_s": 1.8286468149999564,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 3.0292783700001564,
+          "exclusive_s": 1.2006315550002,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 11.893391726000118,
+          "exclusive_s": 0.0049938709994421515,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 1066.3984375,
+      "export_success": true,
+      "output_mib": 33.88036918640137,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 1,
+      "export_peak_rss_mib": 1066.48828125,
+      "stage_peak_rss_mib": {
+        "export_total": 1066.48828125,
+        "image_collection": 586.48828125,
+        "model_collection": 586.75,
+        "naming": 586.7734375,
+        "analysis": 738.5,
+        "texture_publish": 1066.48828125,
+        "resize": 1066.48828125,
+        "image_save": 1066.48828125,
+        "bind": 682.328125,
+        "model_export": 835.0625,
+        "model_encoder": 835.0625
+      }
+    },
+    {
+      "objects": 10000,
+      "triangles": 120000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "udim4k",
+      "format": "FBX",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 587.99609375,
+      "severity": [
+        "INFO"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection and exported model to /tmp/udim4k-10000-FBX-2-pwll1g_z/case/output/Scene Collection.fbx",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.018595352999909665,
+          "exclusive_s": 0.018595352999909665,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.008784084000126313,
+          "exclusive_s": 0.008784084000126313,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.010608918000343692,
+          "exclusive_s": 0.010608918000343692,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 0.3762339170002633,
+          "exclusive_s": 0.3762339170002633,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 6.993791948999387,
+          "exclusive_s": 6.993791948999387,
+          "calls": 3
+        },
+        "resize": {
+          "inclusive_s": 8.08431237600007,
+          "exclusive_s": 1.0905204270006834,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 8.0859873899999,
+          "exclusive_s": 0.001675013999829389,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.001259589999790478,
+          "exclusive_s": 0.001259589999790478,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 1.6575623830003678,
+          "exclusive_s": 1.6575623830003678,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 2.823797977999675,
+          "exclusive_s": 1.166235594999307,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 11.330243335999967,
+          "exclusive_s": 0.004976105999958236,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 1068.2265625,
+      "export_success": true,
+      "output_mib": 33.88036918640137,
+      "validated": true,
+      "textures_validated": true,
+      "repeat": 2,
+      "export_peak_rss_mib": 1068.359375,
+      "stage_peak_rss_mib": {
+        "export_total": 1068.359375,
+        "image_collection": 588.90234375,
+        "model_collection": 589.36328125,
+        "naming": 589.3828125,
+        "analysis": 759.11328125,
+        "texture_publish": 1068.359375,
+        "resize": 1068.359375,
+        "image_save": 1068.359375,
+        "model_export": 836.77734375,
+        "model_encoder": 836.77734375
+      }
+    },
+    {
+      "objects": 10000,
+      "triangles": 120000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "udim4k",
+      "format": "GLTF",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 585.8828125,
+      "severity": [
+        "WARNING"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection; model not exported; 1 failed: Model: Error: Python: Traceback (most recent call last):\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/__init__.py\", line 1370, in execute\n    res = gltf2_blender_export.save(context, export_settings)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 37, in save\n    json, buffer = __export(export_settings)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 73, in __export\n    __detect_animated_extensions(exporter.glTF.to_dict(), export_settings)\n                                 ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/io/com/gltf2_io.py\", line 1198, in to_dict\n    result[\"materials\"] = from_union([lambda x: from_list(lambda x: to_class(Material, x), x), from_none],\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/io/com/gltf2_io.py\", line 48, in from_union\n    assert False\n           ^^^^^\nAssertionError\nLocation: /tmp/blender-4.5.3-linux-x64/4.5/scripts/modules/bpy/ops.py:109\n",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.024762614000337635,
+          "exclusive_s": 0.024762614000337635,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.007902868999735801,
+          "exclusive_s": 0.007902868999735801,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.010463750999861077,
+          "exclusive_s": 0.010463750999861077,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 0.3594484119998924,
+          "exclusive_s": 0.3594484119998924,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 6.903413359999831,
+          "exclusive_s": 6.903413359999831,
+          "calls": 3
+        },
+        "resize": {
+          "inclusive_s": 7.983644015999744,
+          "exclusive_s": 1.0802306559999124,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 7.985608545000105,
+          "exclusive_s": 0.001964529000360926,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.001605420000032609,
+          "exclusive_s": 0.001605420000032609,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 1.7419678090000161,
+          "exclusive_s": 1.7419678090000161,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 2.963157967999905,
+          "exclusive_s": 1.2211901589998888,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 11.359248165999816,
+          "exclusive_s": 0.006298586999946565,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 1067.52734375,
+      "export_success": false,
+      "output_mib": 26.7315616607666,
+      "validated": false,
+      "textures_validated": true,
+      "repeat": 0,
+      "export_peak_rss_mib": 1067.609375,
+      "stage_peak_rss_mib": {
+        "export_total": 1067.609375,
+        "image_collection": 587.1875,
+        "naming": 587.26953125,
+        "analysis": 708.859375,
+        "texture_publish": 1067.609375,
+        "resize": 1067.609375,
+        "image_save": 1067.609375,
+        "bind": 685.4375,
+        "model_export": 767.3515625,
+        "model_encoder": 765.2890625
+      }
+    },
+    {
+      "objects": 10000,
+      "triangles": 120000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "udim4k",
+      "format": "GLTF",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 584.44921875,
+      "severity": [
+        "WARNING"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection; model not exported; 1 failed: Model: Error: Python: Traceback (most recent call last):\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/__init__.py\", line 1370, in execute\n    res = gltf2_blender_export.save(context, export_settings)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 37, in save\n    json, buffer = __export(export_settings)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 73, in __export\n    __detect_animated_extensions(exporter.glTF.to_dict(), export_settings)\n                                 ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/io/com/gltf2_io.py\", line 1198, in to_dict\n    result[\"materials\"] = from_union([lambda x: from_list(lambda x: to_class(Material, x), x), from_none],\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/io/com/gltf2_io.py\", line 48, in from_union\n    assert False\n           ^^^^^\nAssertionError\nLocation: /tmp/blender-4.5.3-linux-x64/4.5/scripts/modules/bpy/ops.py:109\n",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.02319917999966492,
+          "exclusive_s": 0.02319917999966492,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.00818015300001207,
+          "exclusive_s": 0.00818015300001207,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.011037400000077469,
+          "exclusive_s": 0.011037400000077469,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 0.3643385450000096,
+          "exclusive_s": 0.3643385450000096,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 7.150612997999815,
+          "exclusive_s": 7.150612997999815,
+          "calls": 3
+        },
+        "resize": {
+          "inclusive_s": 8.361704997000288,
+          "exclusive_s": 1.2110919990004732,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 8.363748371999918,
+          "exclusive_s": 0.002043374999630032,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0018932140001197695,
+          "exclusive_s": 0.0018932140001197695,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 1.7656694379998044,
+          "exclusive_s": 1.7656694379998044,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 3.0108710290001,
+          "exclusive_s": 1.2452015910002956,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 11.787482420999822,
+          "exclusive_s": 0.004214527999920392,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 1069.58203125,
+      "export_success": false,
+      "output_mib": 26.7315616607666,
+      "validated": false,
+      "textures_validated": true,
+      "repeat": 1,
+      "export_peak_rss_mib": 1069.65234375,
+      "stage_peak_rss_mib": {
+        "export_total": 1069.65234375,
+        "image_collection": 585.43359375,
+        "model_collection": 585.81640625,
+        "naming": 585.83203125,
+        "analysis": 706.734375,
+        "texture_publish": 1069.65234375,
+        "resize": 1069.65234375,
+        "image_save": 1069.65234375,
+        "model_export": 758.66796875,
+        "model_encoder": 758.66796875
+      }
+    },
+    {
+      "objects": 10000,
+      "triangles": 120000,
+      "unique_meshes": 1,
+      "unique_materials": 1,
+      "profile": "udim4k",
+      "format": "GLTF",
+      "blender": "4.5.3 LTS",
+      "python": "3.11.11",
+      "baseline_rss_mib": 588.64453125,
+      "severity": [
+        "WARNING"
+      ],
+      "status": [
+        "FINISHED"
+      ],
+      "message": "Saved 1 texture(s) from Scene Collection; model not exported; 1 failed: Model: Error: Python: Traceback (most recent call last):\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/__init__.py\", line 1370, in execute\n    res = gltf2_blender_export.save(context, export_settings)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 37, in save\n    json, buffer = __export(export_settings)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/blender/exp/export.py\", line 73, in __export\n    __detect_animated_extensions(exporter.glTF.to_dict(), export_settings)\n                                 ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/io/com/gltf2_io.py\", line 1198, in to_dict\n    result[\"materials\"] = from_union([lambda x: from_list(lambda x: to_class(Material, x), x), from_none],\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/blender-4.5.3-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/io/com/gltf2_io.py\", line 48, in from_union\n    assert False\n           ^^^^^\nAssertionError\nLocation: /tmp/blender-4.5.3-linux-x64/4.5/scripts/modules/bpy/ops.py:109\n",
+      "timings": {
+        "image_collection": {
+          "inclusive_s": 0.04060334800033161,
+          "exclusive_s": 0.04060334800033161,
+          "calls": 1
+        },
+        "model_collection": {
+          "inclusive_s": 0.01669047599989426,
+          "exclusive_s": 0.01669047599989426,
+          "calls": 1
+        },
+        "naming": {
+          "inclusive_s": 0.018038374000298063,
+          "exclusive_s": 0.018038374000298063,
+          "calls": 1
+        },
+        "analysis": {
+          "inclusive_s": 0.38946101800002,
+          "exclusive_s": 0.38946101800002,
+          "calls": 1
+        },
+        "image_save": {
+          "inclusive_s": 7.100523623999834,
+          "exclusive_s": 7.100523623999834,
+          "calls": 3
+        },
+        "resize": {
+          "inclusive_s": 8.210944046999884,
+          "exclusive_s": 1.1104204230000505,
+          "calls": 1
+        },
+        "texture_publish": {
+          "inclusive_s": 8.212823860999833,
+          "exclusive_s": 0.001879813999948965,
+          "calls": 1
+        },
+        "bind": {
+          "inclusive_s": 0.0013036430000283872,
+          "exclusive_s": 0.0013036430000283872,
+          "calls": 1
+        },
+        "model_encoder": {
+          "inclusive_s": 1.667319389000113,
+          "exclusive_s": 1.667319389000113,
+          "calls": 1
+        },
+        "model_export": {
+          "inclusive_s": 2.850005359000079,
+          "exclusive_s": 1.182685969999966,
+          "calls": 1
+        },
+        "export_total": {
+          "inclusive_s": 11.534292999000172,
+          "exclusive_s": 0.005366919999687525,
+          "calls": 1
+        }
+      },
+      "process_hwm_mib": 1069.26171875,
+      "export_success": false,
+      "output_mib": 26.7315616607666,
+      "validated": false,
+      "textures_validated": true,
+      "repeat": 2,
+      "export_peak_rss_mib": 1069.29296875,
+      "stage_peak_rss_mib": {
+        "export_total": 1069.29296875,
+        "image_collection": 589.9453125,
+        "model_collection": 590.01171875,
+        "naming": 590.03125,
+        "analysis": 773.76171875,
+        "texture_publish": 1069.29296875,
+        "resize": 1069.29296875,
+        "image_save": 1069.29296875,
+        "model_export": 770.3828125,
+        "model_encoder": 768.375
+      }
+    }
+  ]
+}

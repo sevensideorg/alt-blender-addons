@@ -3,7 +3,7 @@ bl_info = {
     "name": "EZY loc0",
     "author": "ALT Tech",
     "license": "MIT",
-    "version": (1, 3, 1),
+    "version": (1, 3, 2),
     "blender": (4, 5, 0),
     "location": "View3D > Tool Header (near Options)",
     "description": "Zero the location of selected objects.",
@@ -30,9 +30,9 @@ def zero_object_location(obj):
 
 
 def zero_object_z_location(obj):
-    location = obj.location.copy()
-    location.z = 0.0
-    obj.location = location
+    world = obj.matrix_world.copy()
+    world.translation.z = 0.0
+    obj.matrix_world = world
 
 
 def get_cursor_state(cursor):
@@ -46,7 +46,9 @@ def restore_cursor_state(cursor, state):
 
 
 def get_object_bottom_center_world_location(obj):
-    if not obj or not hasattr(obj, "bound_box") or not obj.bound_box:
+    if obj is None or obj.type not in {"MESH", "CURVE", "SURFACE", "FONT", "META", "ARMATURE", "LATTICE"}:
+        return None
+    if not obj.bound_box or all(tuple(corner) == (-1.0, -1.0, -1.0) for corner in obj.bound_box):
         return None
 
     world_corners = [obj.matrix_world @ Vector(corner) for corner in obj.bound_box]
@@ -147,8 +149,19 @@ def bottom_and_zero_selected_object_locations(context, selected_objects):
                 return 0, failed_objects
             should_restore_mode = True
 
-        for obj in selected_objects:
+        def parent_depth(obj):
+            depth = 0
+            while obj.parent:
+                depth += 1
+                obj = obj.parent
+            return depth
+
+        for obj in sorted(selected_objects, key=parent_depth):
             try:
+                context.view_layer.update()
+                if get_object_bottom_center_world_location(obj) is None:
+                    failed_objects.append((obj.name, "No geometry bounds found."))
+                    continue
                 set_single_active_object(context, obj)
 
                 if not can_apply_all_transforms():
@@ -176,6 +189,7 @@ def bottom_and_zero_selected_object_locations(context, selected_objects):
                     failed_objects.append((obj.name, "Failed to apply the pivot from cursor."))
                     continue
 
+                context.view_layer.update()
                 zero_object_z_location(obj)
             except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
                 failed_objects.append((obj.name, str(exc)))

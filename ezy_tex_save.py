@@ -3,7 +3,7 @@ bl_info = {
     "name": "EZY Tex Save",
     "author": "ALT Tech",
     "license": "MIT",
-    "version": (1, 2, 0),
+    "version": (1, 2, 1),
     "blender": (4, 5, 0),
     "location": "Image Editor > Sidebar > Quick Save",
     "description": "Save the image currently shown in the Image Editor with per-object names",
@@ -112,7 +112,7 @@ def sanitize_filename(name):
     invalid_chars = '<>:"/\\|?*'
     sanitized = "".join("_" if char in invalid_chars else char for char in name).strip()
     sanitized = sanitized.rstrip(". ")
-    if sanitized.upper() in WINDOWS_RESERVED_NAMES:
+    if sanitized.partition(".")[0].rstrip(" ").upper() in WINDOWS_RESERVED_NAMES:
         sanitized = f"_{sanitized}"
     return sanitized
 
