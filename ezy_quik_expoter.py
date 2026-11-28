@@ -3,7 +3,7 @@ bl_info = {
     "name": "EZY Quik Expoter",
     "author": "ALT Tech",
     "license": "MIT",
-    "version": (1, 10, 0),
+    "version": (1, 11, 0),
     "blender": (4, 5, 0),
     "location": "View3D > Sidebar > Quik Exporter",
     "description": "Export collection or single-object textures and models",
@@ -20,6 +20,7 @@ import subprocess
 import zlib
 import shutil
 from contextlib import ExitStack
+from itertools import chain
 from tempfile import TemporaryDirectory
 
 import numpy as np
@@ -72,7 +73,7 @@ MODEL_EXPORT_FORMAT_EXTENSIONS = {
     MODEL_EXPORT_FORMAT_GLTF: ".gltf",
 }
 MODEL_EXPORT_FORMAT_ITEMS = (
-    (MODEL_EXPORT_FORMAT_FBX, "FBX", "FBX file"),
+    (MODEL_EXPORT_FORMAT_FBX, "FBX", "FBX file (choose glTF for UDIM textures)"),
     (MODEL_EXPORT_FORMAT_GLTF, "glTF", "glTF files"),
 )
 MODEL_EXPORTABLE_OBJECT_TYPES = {"MESH", "ARMATURE", "EMPTY"}
@@ -348,19 +349,29 @@ def target_export_size(image, max_dimension):
     return export_width, export_height, True
 
 
-def png_header_size(path):
-    """Read only a validated 8-bit RGB/RGBA PNG header, without decoding pixels."""
+def png_metadata(path):
+    """Return width, height and possible transparency without decoding IDAT."""
     try:
         with open(path, "rb") as stream:
             header = stream.read(33)
-        if (len(header) != 33 or header[:8] != b"\x89PNG\r\n\x1a\n"
-                or header[8:16] != b"\x00\x00\x00\x0dIHDR"
-                or zlib.crc32(header[12:29]) != struct.unpack(">I", header[29:33])[0]
-                or header[24] != 8 or header[25] not in {2, 6}):
-            return None
-        width, height = struct.unpack(">II", header[16:24])
-        if width > 0 and height > 0:
-            return width, height, header[25]
+            if (len(header) != 33 or header[:8] != b"\x89PNG\r\n\x1a\n"
+                    or header[8:16] != b"\x00\x00\x00\x0dIHDR"
+                    or zlib.crc32(header[12:29]) != struct.unpack(">I", header[29:33])[0]
+                    or header[24] != 8 or header[25] not in {2, 6}):
+                return None
+            width, height = struct.unpack(">II", header[16:24])
+            if not width or not height:
+                return None
+            if header[25] == 6:
+                return width, height, True
+            # RGB PNGs can specify a transparent color anywhere before IDAT.
+            while len(chunk := stream.read(8)) == 8:
+                length, kind = struct.unpack(">I4s", chunk)
+                if kind == b"tRNS":
+                    return width, height, True
+                if kind == b"IDAT":
+                    return width, height, False
+                stream.seek(length + 4, os.SEEK_CUR)
     except OSError:
         pass
     return None
@@ -372,14 +383,12 @@ def clean_file_image(image):
 
 def analyze_image_export(image, max_dimension):
     source_path = resolve_image_source_path(image)
-    header = png_header_size(source_path) if clean_file_image(image) else None
+    header = png_metadata(source_path) if clean_file_image(image) else None
     if image.source == "TILED":
         export_format, needs_resize = DATA_EXPORT_FORMAT, True
     elif header and header[0] * header[1] > 4 * 1024 * 1024:
-        # Large RGBA PNGs already use the lossless fallback. RGB has no alpha.
-        export_format = COLOR_EXPORT_FORMAT if header[2] == 2 else DATA_EXPORT_FORMAT
-        if image.colorspace_settings.is_data:
-            export_format = DATA_EXPORT_FORMAT
+        preserve = header[2] or image.colorspace_settings.is_data
+        export_format = DATA_EXPORT_FORMAT if preserve else COLOR_EXPORT_FORMAT
         needs_resize = max(header[:2]) > max_dimension > 0
     else:
         export_format = export_format_for_image(image)
@@ -566,40 +575,23 @@ def resolve_target_collection(context):
     return scene.collection
 
 
-def iter_collection_objects(collection):
-    stack = [collection]
-    visited_collections = set()
-    visited_objects = set()
-
-    while stack:
-        current_collection = stack.pop()
-        if current_collection is None:
+def iter_collection_objects(collection, *, include_instances=False):
+    pending = [collection]
+    seen_collections = set()
+    seen_objects = set()
+    while pending:
+        current = pending.pop()
+        if current is None or current in seen_collections:
             continue
-
-        try:
-            collection_key = current_collection.as_pointer()
-        except ReferenceError:
-            continue
-
-        if collection_key in visited_collections:
-            continue
-
-        visited_collections.add(collection_key)
-
-        for obj in current_collection.objects:
-            try:
-                object_key = obj.as_pointer()
-            except ReferenceError:
+        seen_collections.add(current)
+        pending.extend(current.children)
+        for obj in current.objects:
+            if obj in seen_objects:
                 continue
-
-            if object_key in visited_objects:
-                continue
-
-            visited_objects.add(object_key)
+            seen_objects.add(obj)
             yield obj
-
-        for child_collection in current_collection.children:
-            stack.append(child_collection)
+            if include_instances and obj.instance_type == "COLLECTION":
+                pending.append(obj.instance_collection)
 
 
 def iter_active_output_nodes(node_tree):
@@ -705,13 +697,17 @@ def collect_collection_image_references(collection):
     if collection is None:
         return []
 
-    return collect_image_references_from_objects(iter_collection_objects(collection))
+    return collect_image_references_from_objects(iter_collection_objects(collection, include_instances=True))
 
 
 def collect_object_image_references(obj):
     if obj is None:
         return []
 
+    if obj.instance_type == "COLLECTION":
+        return collect_image_references_from_objects(chain(
+            (obj,), iter_collection_objects(obj.instance_collection, include_instances=True),
+        ))
     return collect_image_references_from_objects((obj,))
 
 
@@ -812,20 +808,23 @@ def iter_texture_groups(references):
     return sorted(groups, key=lambda group: (group[0], group[1][0].stable_key))
 
 
-def select_export_objects(context, export_objects):
+def validate_export_objects(context, export_objects):
     view_layer = context.view_layer
     available = set(view_layer.objects)
     # Validate before changing selection; RNA name lookup is linear in large layers.
     for obj in export_objects:
         if obj not in available or not obj.visible_get(view_layer=view_layer):
             raise RuntimeError(f"Object is unavailable in the active view layer: {obj.name}")
+
+
+def select_export_objects(context, export_objects):
     for obj in context.selected_objects:
         obj.select_set(False)
     for obj in export_objects:
         obj.select_set(True)
         if not obj.select_get():
             raise RuntimeError(f"Could not select object: {obj.name}")
-    view_layer.objects.active = export_objects[0]
+    context.view_layer.objects.active = export_objects[0]
 
 
 def ensure_export_operator_finished(result, label):
@@ -1140,6 +1139,16 @@ def run_scene_batch_save(context, include_model, target_kind=TARGET_COLLECTION):
     if not references and not model_objects:
         return {"WARNING"}, "Nothing to export", {"CANCELLED"}
 
+    has_udim = any(ref.image.source == "TILED" for ref in references)
+    if include_model:
+        if has_udim and model_export_format == MODEL_EXPORT_FORMAT_FBX:
+            return ({"WARNING"}, "FBX does not preserve UDIM tile assignments. "
+                    "Choose glTF or Save Textures.", {"CANCELLED"})
+        try:
+            validate_export_objects(context, model_objects)
+        except RuntimeError as exc:
+            return {"WARNING"}, str(exc), {"CANCELLED"}
+
     allocator = OutputPathAllocator(output_directory)
     saved = 0
     reused = 0
@@ -1182,7 +1191,7 @@ def run_scene_batch_save(context, include_model, target_kind=TARGET_COLLECTION):
                     bind_exported_image(stack, refs, output_path)
                 model_path = export_target_model(
                     context, target, model_objects, output_directory, model_export_format,
-                    has_udim=any(refs[0].image.source == "TILED" for refs, _ in outputs),
+                    has_udim=has_udim,
                 )
         except Exception as exc:
             failures.append(f"Model: {exc}")
@@ -1194,7 +1203,11 @@ def run_scene_batch_save(context, include_model, target_kind=TARGET_COLLECTION):
         if include_model and model_path is None:
             summary += "; model not exported"
         summary += f"; {len(failures)} failed: {failures[0]}"
-        return ({"WARNING"}, summary, {"FINISHED"}) if saved else ({"ERROR"}, summary, {"CANCELLED"})
+        if include_model:
+            return {"WARNING"}, summary, {"CANCELLED"}
+        if not saved:
+            return {"ERROR"}, summary, {"CANCELLED"}
+        return {"WARNING"}, summary, {"FINISHED"}
     return {"INFO"}, summary, {"FINISHED"}
 
 

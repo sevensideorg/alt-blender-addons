@@ -11,6 +11,7 @@ import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import ezy_quik_expoter as exporter
+import ezy_tex_save as tex_save
 
 
 def make_fixture(root):
@@ -80,11 +81,47 @@ def check_gltf(path):
     assert colors == {(1, 0, 0), (0, 1, 0)}, colors
 
 
+def test_quick_save_tile(image, directory):
+    directory.mkdir()
+    wm = bpy.context.window_manager
+    wm.quick_save_directory = str(directory)
+    wm.quick_save_format = "PNG"
+    wm.quick_save_size = "ORIGINAL"
+    area = next(area for area in bpy.context.screen.areas if area.type == "VIEW_3D")
+    original_area = area.type
+    try:
+        area.type = "IMAGE_EDITOR"
+        region = next(region for region in area.regions if region.type == "WINDOW")
+        with bpy.context.temp_override(area=area, region=region):
+            area.spaces.active.image = image
+            for index, expected in enumerate(((1, 0, 0), (0, 1, 0))):
+                image.tiles.active_index = index
+                path = directory / f"selected-{index}.png"
+                assert bpy.ops.image.quick_save(target_path=str(path)) == {"FINISHED"}
+                saved = bpy.data.images.load(str(path), check_existing=False)
+                assert tuple(saved.size) == (16, 16) and tuple(saved.pixels[:3]) == expected
+                bpy.data.images.remove(saved)
+                assert image.tiles.active_index == index and area.spaces.active.image == image
+    finally:
+        area.type = original_area
+        image.tiles.active_index = 0
+    assert len(list(directory.iterdir())) == 2
+
+
 exporter.register()
+tex_save.register()
 try:
     with TemporaryDirectory() as temporary:
         root = Path(temporary)
         image, node = make_fixture(root)
+        test_quick_save_tile(image, root / "quick-save")
+        blocked = root / "fbx"
+        bpy.context.window_manager.scene_texture_batch_save_directory = str(blocked)
+        bpy.context.scene.scene_texture_batch_save_model_format = "FBX"
+        assert bpy.ops.image.single_texture_model_save() == {"CANCELLED"}
+        assert not list(blocked.iterdir())
+        assert bpy.ops.image.single_texture_save_textures() == {"FINISHED"}
+        assert len(list(blocked.glob("*.png"))) == 2
         uv_before = [tuple(loop.uv) for loop in bpy.context.object.data.uv_layers.active.data]
         bpy.context.scene.scene_texture_batch_save_max_dimension = 8
         bpy.context.scene.scene_texture_batch_save_model_format = "GLTF"
@@ -139,5 +176,6 @@ try:
                 raise AssertionError("Expected publish failure")
         assert not list(directory.iterdir())
 finally:
+    tex_save.unregister()
     exporter.unregister()
 print("UDIM pixels, UVs, packed/dirty images and failure recovery passed")

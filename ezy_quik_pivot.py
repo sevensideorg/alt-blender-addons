@@ -3,7 +3,7 @@ bl_info = {
     "name": "EZY Quik Pivot",
     "author": "ALT Tech",
     "license": "MIT",
-    "version": (1, 5, 1),
+    "version": (1, 6, 0),
     "blender": (4, 2, 0),
     "location": "View3D > Tool Header (near Options) & Shortcut",
     "description": "Simply Quick Pivot Tool.",
@@ -11,6 +11,8 @@ bl_info = {
     "doc_url": "",
     "category": "Mesh",
 }
+
+from contextlib import ExitStack
 
 import bpy
 from mathutils import Vector
@@ -115,16 +117,28 @@ def can_apply_origin_to_geometry_bounds():
     return bpy.ops.object.origin_set.poll()
 
 
-def apply_origin_to_geometry_bounds():
-    return bpy.ops.object.origin_set(type="ORIGIN_GEOMETRY", center="BOUNDS")
+def apply_origin(objects, **options):
+    # origin_set changes vertex coordinates. Give each edited mesh its own
+    # data before Blender compensates the selected object's transform.
+    with ExitStack() as rollback:
+        for obj in objects:
+            if obj.type != "MESH":
+                continue
+            mesh = obj.data
+            if mesh.users - int(mesh.use_fake_user) <= 1:
+                continue
+            single_user = mesh.copy()
+            rollback.callback(bpy.data.meshes.remove, single_user)
+            obj.data = single_user
+            rollback.callback(setattr, obj, "data", mesh)
+        result = bpy.ops.object.origin_set(**options)
+        if is_operator_finished(result):
+            rollback.pop_all()
+        return result
 
 
 def can_apply_origin_to_cursor():
     return bpy.ops.object.origin_set.poll()
-
-
-def apply_origin_to_cursor():
-    return bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
 
 
 def can_snap_cursor_to_selection():
@@ -238,7 +252,7 @@ class MESH_OT_quick_pivot_lts(bpy.types.Operator):
             )
             return {"CANCELLED"}
 
-        result = apply_origin_to_geometry_bounds()
+        result = apply_origin(get_selected_editable_objects(context), type="ORIGIN_GEOMETRY", center="BOUNDS")
         if not is_operator_finished(result):
             self.report({"WARNING"}, "Unable to set pivot from the object bounds.")
             return {"CANCELLED"}
@@ -287,7 +301,7 @@ class MESH_OT_quick_pivot_lts(bpy.types.Operator):
                 )
                 return {"CANCELLED"}
 
-            origin_result = apply_origin_to_cursor()
+            origin_result = apply_origin(get_selected_editable_objects(context), type="ORIGIN_CURSOR")
             if not is_operator_finished(origin_result):
                 self.report(
                     {"ERROR"},
@@ -356,7 +370,7 @@ class MESH_OT_quick_pivot_bottom(bpy.types.Operator):
                         failed_objects.append(obj.name)
                         continue
 
-                    origin_result = apply_origin_to_cursor()
+                    origin_result = apply_origin((obj,), type="ORIGIN_CURSOR")
                     if not is_operator_finished(origin_result):
                         failed_objects.append(obj.name)
                         continue

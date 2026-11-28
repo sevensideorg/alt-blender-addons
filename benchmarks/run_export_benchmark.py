@@ -131,6 +131,9 @@ def main():
     for count in args.counts:
         for profile in args.profiles:
             for fmt in args.formats:
+                if profile == "udim4k" and fmt == "FBX":
+                    print(f"Skipping {profile}-{count}-{fmt}: use glTF for UDIM models.", flush=True)
+                    continue
                 for repeat in range(args.repeats):
                     if (count, profile, fmt, repeat) in completed:
                         continue

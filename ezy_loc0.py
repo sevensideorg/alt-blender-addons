@@ -3,7 +3,7 @@ bl_info = {
     "name": "EZY loc0",
     "author": "ALT Tech",
     "license": "MIT",
-    "version": (1, 3, 2),
+    "version": (1, 4, 0),
     "blender": (4, 5, 0),
     "location": "View3D > Tool Header (near Options)",
     "description": "Zero the location of selected objects.",
@@ -33,6 +33,24 @@ def zero_object_z_location(obj):
     world = obj.matrix_world.copy()
     world.translation.z = 0.0
     obj.matrix_world = world
+
+
+def constraint_allows_ground_origin(obj, view_layer):
+    if not any(c.is_valid and not c.mute and c.influence for c in obj.constraints):
+        return True
+    # Test the requested world-space origin before baking transforms into geometry.
+    # Only change translation, and restore the exact local channel afterwards.
+    target = obj.matrix_world.copy()
+    target.translation.z = 0.0
+    local = obj.convert_space(matrix=target, from_space="WORLD", to_space="LOCAL")
+    original = obj.location.copy()
+    try:
+        obj.location += local.translation - obj.matrix_basis.translation
+        view_layer.update()
+        return abs(obj.matrix_world.translation.z) <= 1e-5
+    finally:
+        obj.location = original
+        view_layer.update()
 
 
 def get_cursor_state(cursor):
@@ -162,6 +180,9 @@ def bottom_and_zero_selected_object_locations(context, selected_objects):
                 if get_object_bottom_center_world_location(obj) is None:
                     failed_objects.append((obj.name, "No geometry bounds found."))
                     continue
+                if not constraint_allows_ground_origin(obj, context.view_layer):
+                    failed_objects.append((obj.name, "Constraints prevent the origin from reaching world Z=0."))
+                    continue
                 set_single_active_object(context, obj)
 
                 if not can_apply_all_transforms():
@@ -191,6 +212,11 @@ def bottom_and_zero_selected_object_locations(context, selected_objects):
 
                 context.view_layer.update()
                 zero_object_z_location(obj)
+                context.view_layer.update()
+                bottom = get_object_bottom_center_world_location(obj)
+                if bottom is None or abs(bottom.z) > 1e-5:
+                    failed_objects.append((obj.name, "Evaluated bottom did not reach world Z=0."))
+                    continue
             except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
                 failed_objects.append((obj.name, str(exc)))
                 continue
@@ -266,15 +292,16 @@ class OBJECT_OT_bottom_selected_location(bpy.types.Operator):
             selected_objects,
         )
 
+        detail = ": ".join(filter(None, failed_objects[0])) if failed_objects else ""
         if success_count == 0:
-            self.report({"ERROR"}, "Unable to apply the bottom pivot.")
+            self.report({"WARNING"}, f"Unable to apply the bottom pivot. {detail}")
             return {"CANCELLED"}
 
         if failed_objects:
             self.report(
                 {"WARNING"},
                 f"Applied bottom pivot for {success_count} object(s); "
-                f"{len(failed_objects)} failed.",
+                f"{len(failed_objects)} failed. {detail}",
             )
             return {"FINISHED"}
 

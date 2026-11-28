@@ -20,14 +20,16 @@ def chunk(kind, data):
     return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
 
 
-def png_file(path, width, height, color):
+def png_file(path, width, height, color, transparent_rgb=None):
     compressor = zlib.compressobj()
     payload = bytearray()
     row = b"\0" + bytes(color) * width
     for _ in range(height):
         payload.extend(compressor.compress(row))
     payload.extend(compressor.flush())
-    path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)) +
+    transparency = chunk(b"tRNS", struct.pack(">HHH", *transparent_rgb)) if transparent_rgb else b""
+    color_type = {3: 2, 4: 6}[len(color)]
+    path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, color_type, 0, 0, 0)) + transparency +
                      chunk(b"IDAT", bytes(payload)) + chunk(b"IEND", b""))
 
 
@@ -48,6 +50,25 @@ try:
         assert exporter.cache_identity(image, str(root), "large", 2048) is None
         bpy.data.images.remove(image)
 
+        for transparent in (False, True):
+            path = root / f"large-rgb-{transparent}.png"
+            rgb = (255, 0, 0)
+            png_file(path, 2049, 2049, rgb, rgb if transparent else None)
+            image = bpy.data.images.load(str(path), check_existing=False)
+            analysis = exporter.analyze_image_export(image, 683)
+            assert analysis.export_format == ("PNG" if transparent else "JPEG")
+            assert not image.has_data
+            if transparent:
+                for backend in ("GO", "BLENDER"):
+                    destination = root / f"rgba-{backend}.png"
+                    worker = os.environ["EZY_TEXTURE_WORKER"] if backend == "GO" else ""
+                    with patch.dict(os.environ, EZY_TEXTURE_WORKER=worker):
+                        exporter.publish_texture(image, str(destination), analysis)
+                    decoded = bpy.data.images.load(str(destination), check_existing=False)
+                    assert tuple(decoded.size) == (683, 683) and decoded.pixels[3] == 0
+                    bpy.data.images.remove(decoded)
+            bpy.data.images.remove(image)
+
         # Reject hidden or unlinked targets before touching the original selection.
         original = tuple(bpy.context.selected_objects)
         hidden = bpy.data.objects.new("Hidden", None)
@@ -56,7 +77,7 @@ try:
         unlinked = bpy.data.objects.new("Unlinked", None)
         for target in (hidden, unlinked):
             try:
-                exporter.select_export_objects(bpy.context, [target])
+                exporter.validate_export_objects(bpy.context, [target])
             except RuntimeError:
                 pass
             else:

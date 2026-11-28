@@ -175,10 +175,19 @@ if success and args.format == "GLTF":
     result["model_image_count"] = len(model.get("images", []))
     from urllib.parse import unquote
     for entry in model.get("images", []) + model.get("buffers", []):
-        assert (output / unquote(entry["uri"])).is_file(), entry
+        path = (output / unquote(entry["uri"])).resolve()
+        assert path.is_relative_to(output.resolve()) and path.is_file(), entry
 elif success:
-    with models[0].open("rb") as model_file:
-        assert model_file.read(23).startswith(b"Kaydara FBX Binary ")
+    from io_scene_fbx import parse_fbx
+    document, _ = parse_fbx.parse(str(models[0]))
+    objects = next(element for element in document.elems if element.id == b"Objects")
+    assert sum(element.id == b"Model" for element in objects.elems) == args.objects
+    videos = [element for element in objects.elems if element.id == b"Video"]
+    assert videos
+    for video in videos:
+        filename = next(field.props[0] for field in video.elems if field.id == b"RelativeFilename")
+        path = (output / os.fsdecode(filename).replace("\\", "/")).resolve()
+        assert path.is_relative_to(output.resolve()) and path.is_file(), path
 textures = list(output.glob("*.png"))
 assert len(textures) == (2 if args.profile == "udim4k" else 1), textures
 for texture in textures:

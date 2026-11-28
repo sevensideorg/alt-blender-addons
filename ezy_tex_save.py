@@ -3,7 +3,7 @@ bl_info = {
     "name": "EZY Tex Save",
     "author": "ALT Tech",
     "license": "MIT",
-    "version": (1, 2, 1),
+    "version": (1, 3, 0),
     "blender": (4, 5, 0),
     "location": "Image Editor > Sidebar > Quick Save",
     "description": "Save the image currently shown in the Image Editor with per-object names",
@@ -201,6 +201,7 @@ class IMAGE_OT_quick_save(Operator):
     bl_description = "Save the current image using the Quick Save settings"
     bl_options = {"REGISTER"}
     target_path: StringProperty(default="", options={"HIDDEN"})
+    target_tile: IntProperty(default=0, options={"HIDDEN"})
     target_image_name: StringProperty(default="", options={"HIDDEN"})
 
     def invoke(self, context, event):
@@ -210,6 +211,7 @@ class IMAGE_OT_quick_save(Operator):
             return {"CANCELLED"}
 
         self.target_image_name = image.name
+        self.target_tile = image.tiles.active.number if image.source == "TILED" else 0
         filename = ensure_quick_save_filename(context, image)
         export_format, export_size, jpeg_quality = self._resolve_export_settings(context, image)
 
@@ -248,26 +250,14 @@ class IMAGE_OT_quick_save(Operator):
             return {"CANCELLED"}
 
         try:
-            if export_size == "ORIGINAL":
-                self._save_formatted_from_view(
-                    context,
-                    editor_context,
-                    image,
-                    target_path,
-                    export_format,
-                    jpeg_quality,
-                )
-            else:
-                self._save_formatted_from_view(
-                    context,
-                    editor_context,
-                    image,
-                    target_path,
-                    export_format,
-                    jpeg_quality,
-                    int(export_size),
-                )
-        except RuntimeError as exc:
+            tile_number = self.target_tile
+            if image.source == "TILED" and not tile_number:
+                tile_number = image.tiles.active.number
+            self._save_formatted_from_view(
+                context, editor_context, image, target_path, export_format, jpeg_quality,
+                None if export_size == "ORIGINAL" else int(export_size), tile_number,
+            )
+        except (OSError, RuntimeError) as exc:
             self.report({"ERROR"}, f"Failed to save image: {exc}")
             return {"CANCELLED"}
 
@@ -367,17 +357,6 @@ class IMAGE_OT_quick_save(Operator):
             raise RuntimeError("Image Editor save operator did not finish")
 
     @classmethod
-    def _export_view_to_temp_png(cls, context, editor_context, image):
-        file_descriptor, temp_path = tempfile.mkstemp(suffix=".png")
-        os.close(file_descriptor)
-        try:
-            cls._save_original_from_view(context, editor_context, image, temp_path)
-            return temp_path
-        except RuntimeError:
-            cls._remove_file_if_exists(temp_path)
-            raise
-
-    @classmethod
     def _save_temp_image(
         cls,
         temp_path,
@@ -414,19 +393,25 @@ class IMAGE_OT_quick_save(Operator):
         export_format,
         jpeg_quality,
         longest_edge_target=None,
+        tile_number=0,
     ):
-        # Persist the visible Image Editor result first, then write the requested format.
-        temp_path = cls._export_view_to_temp_png(context, editor_context, source_image)
-        try:
-            cls._save_temp_image(
-                temp_path,
-                target_path,
-                export_format,
-                jpeg_quality,
-                longest_edge_target,
-            )
-        finally:
-            cls._remove_file_if_exists(temp_path)
+        with tempfile.TemporaryDirectory() as directory:
+            extension = ".exr" if tile_number and source_image.is_float else ".png"
+            filename = ("source.<UDIM>" if tile_number else "source") + extension
+            template = os.path.join(directory, filename)
+            if tile_number:
+                # The Image Editor save_as operator rewrites UDIM source paths
+                # even with copy=True. Save the live tiles through the Image API.
+                original_format = source_image.file_format
+                try:
+                    source_image.file_format = "OPEN_EXR" if source_image.is_float else "PNG"
+                    source_image.save(filepath=template, save_copy=True)
+                finally:
+                    source_image.file_format = original_format
+            else:
+                cls._save_original_from_view(context, editor_context, source_image, template)
+            tile_path = template.replace("<UDIM>", str(tile_number))
+            cls._save_temp_image(tile_path, target_path, export_format, jpeg_quality, longest_edge_target)
 
     def _resolve_target_image(self, context):
         if self.target_image_name:
@@ -437,11 +422,6 @@ class IMAGE_OT_quick_save(Operator):
     def _remove_image_if_exists(image):
         if image is not None:
             bpy.data.images.remove(image)
-
-    @staticmethod
-    def _remove_file_if_exists(path):
-        if path and os.path.exists(path):
-            os.remove(path)
 
 
 class IMAGE_PT_quick_save(Panel):
@@ -488,7 +468,8 @@ class IMAGE_PT_quick_save(Panel):
 
         button_row = layout.row()
         button_row.enabled = bool(output_path)
-        button_row.operator(IMAGE_OT_quick_save.bl_idname, icon="FILE_TICK")
+        label = f"Save Tile {image.tiles.active.number}" if image.source == "TILED" else "Save Texture"
+        button_row.operator(IMAGE_OT_quick_save.bl_idname, text=label, icon="FILE_TICK")
 
 
 classes = (
