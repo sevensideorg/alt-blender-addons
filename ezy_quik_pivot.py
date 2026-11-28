@@ -3,7 +3,7 @@ bl_info = {
     "name": "EZY Quik Pivot",
     "author": "ALT Tech",
     "license": "MIT",
-    "version": (1, 5, 1),
+    "version": (1, 6, 1),
     "blender": (4, 2, 0),
     "location": "View3D > Tool Header (near Options) & Shortcut",
     "description": "Simply Quick Pivot Tool.",
@@ -11,6 +11,8 @@ bl_info = {
     "doc_url": "",
     "category": "Mesh",
 }
+
+from contextlib import ExitStack
 
 import bpy
 from mathutils import Vector
@@ -115,16 +117,40 @@ def can_apply_origin_to_geometry_bounds():
     return bpy.ops.object.origin_set.poll()
 
 
-def apply_origin_to_geometry_bounds():
-    return bpy.ops.object.origin_set(type="ORIGIN_GEOMETRY", center="BOUNDS")
+def apply_origin(objects, **options):
+    # origin_set changes the underlying geometry for curves and surfaces too.
+    with ExitStack() as rollback:
+        for obj in objects:
+            geometry = obj.data
+            if geometry is None or geometry.users - int(geometry.use_fake_user) <= 1:
+                continue
+            if obj.type not in {"MESH", "CURVE", "SURFACE", "FONT", "META", "ARMATURE", "LATTICE"}:
+                raise RuntimeError(f"Cannot isolate shared {obj.type} data on {obj.name}")
+            single_user = geometry.copy()
+            rollback.callback(bpy.data.batch_remove, ids=(single_user,))
+            obj.data = single_user
+            rollback.callback(setattr, obj, "data", geometry)
+        result = bpy.ops.object.origin_set(**options)
+        if is_operator_finished(result):
+            rollback.pop_all()
+        return result
+
+
+def restore_edit_mode(context, operator, original_mode, applied):
+    if context.mode == original_mode:
+        return True
+    try:
+        if is_operator_finished(set_mode(EDIT_MODE_SET)) and context.mode == original_mode:
+            return True
+    except RuntimeError:
+        pass
+    detail = "Pivot applied. " if applied else ""
+    operator.report({"WARNING"}, f"{detail}Failed to restore Edit Mode. Current mode: {context.mode}")
+    return False
 
 
 def can_apply_origin_to_cursor():
     return bpy.ops.object.origin_set.poll()
-
-
-def apply_origin_to_cursor():
-    return bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
 
 
 def can_snap_cursor_to_selection():
@@ -238,7 +264,11 @@ class MESH_OT_quick_pivot_lts(bpy.types.Operator):
             )
             return {"CANCELLED"}
 
-        result = apply_origin_to_geometry_bounds()
+        try:
+            result = apply_origin(get_selected_editable_objects(context), type="ORIGIN_GEOMETRY", center="BOUNDS")
+        except (RuntimeError, TypeError) as exc:
+            self.report({"WARNING"}, str(exc))
+            return {"CANCELLED"}
         if not is_operator_finished(result):
             self.report({"WARNING"}, "Unable to set pivot from the object bounds.")
             return {"CANCELLED"}
@@ -255,6 +285,8 @@ class MESH_OT_quick_pivot_lts(bpy.types.Operator):
         cursor_state = get_cursor_state(cursor)
         original_mode = context.mode
         should_restore_mode = False
+        applied = False
+        restored = True
 
         try:
             with context.temp_override(**override_context):
@@ -287,25 +319,23 @@ class MESH_OT_quick_pivot_lts(bpy.types.Operator):
                 )
                 return {"CANCELLED"}
 
-            origin_result = apply_origin_to_cursor()
+            origin_result = apply_origin(get_selected_editable_objects(context), type="ORIGIN_CURSOR")
             if not is_operator_finished(origin_result):
                 self.report(
                     {"ERROR"},
                     "Failed to apply the pivot from the snapped cursor position.",
                 )
                 return {"CANCELLED"}
+            applied = True
         except RuntimeError as exc:
             self.report({"ERROR"}, f"Quick Pivot Error: {exc}")
             return {"CANCELLED"}
         finally:
-            if should_restore_mode and context.mode != original_mode:
-                try:
-                    set_mode(EDIT_MODE_SET)
-                except RuntimeError:
-                    self.report({"ERROR"}, "Failed to restore Edit Mode.")
+            if should_restore_mode:
+                restored = restore_edit_mode(context, self, original_mode, applied)
             restore_cursor_state(cursor, cursor_state)
 
-        return {"FINISHED"}
+        return {"FINISHED"} if restored else {"CANCELLED"}
 
 
 class MESH_OT_quick_pivot_bottom(bpy.types.Operator):
@@ -331,6 +361,7 @@ class MESH_OT_quick_pivot_bottom(bpy.types.Operator):
         original_selected_objects = list(getattr(context, "selected_objects", []))
         original_active_object = context.view_layer.objects.active
         should_restore_mode = False
+        restored = True
         processed_count = 0
         failed_objects = []
 
@@ -356,7 +387,7 @@ class MESH_OT_quick_pivot_bottom(bpy.types.Operator):
                         failed_objects.append(obj.name)
                         continue
 
-                    origin_result = apply_origin_to_cursor()
+                    origin_result = apply_origin((obj,), type="ORIGIN_CURSOR")
                     if not is_operator_finished(origin_result):
                         failed_objects.append(obj.name)
                         continue
@@ -376,13 +407,12 @@ class MESH_OT_quick_pivot_bottom(bpy.types.Operator):
                     original_selected_objects,
                     original_active_object,
                 )
-            if should_restore_mode and context.mode != original_mode:
-                try:
-                    set_mode(EDIT_MODE_SET)
-                except RuntimeError:
-                    self.report({"ERROR"}, "Failed to restore Edit Mode.")
+            if should_restore_mode:
+                restored = restore_edit_mode(context, self, original_mode, processed_count > 0)
             restore_cursor_state(cursor, cursor_state)
 
+        if not restored:
+            return {"CANCELLED"}
         if processed_count == 0:
             self.report({"ERROR"}, "Failed to apply the bottom pivot.")
             return {"CANCELLED"}

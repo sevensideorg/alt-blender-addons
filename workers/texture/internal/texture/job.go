@@ -130,7 +130,7 @@ func Run(job Job) (Result, error) {
 		return result, err
 	}
 	// O_EXCL protects both the source and existing files, including symlinks.
-	output, err := os.OpenFile(job.Destination, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	output, err := os.OpenFile(job.Destination, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0666)
 	if err != nil {
 		return result, err
 	}

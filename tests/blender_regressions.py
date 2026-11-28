@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
+from urllib.parse import unquote
 
 import bpy
 
@@ -29,6 +30,43 @@ def test_grounding(obj):
     assert bpy.ops.mesh.quic_pivot_bottom() == {"FINISHED"}
     assert set(bpy.context.selected_objects) == {parent, obj}
     parent.select_set(False)
+
+
+def test_shared_pivot(obj):
+    other = obj.copy()
+    bpy.context.collection.objects.link(other)
+    other.location.x += 5
+    other.select_set(False)
+    bpy.context.view_layer.update()
+    mesh = other.data
+    def world_vertices(target):
+        return [tuple(target.matrix_world @ vertex.co) for vertex in target.data.vertices]
+    before = world_vertices(other)
+    target_before = world_vertices(obj)
+    assert bpy.ops.mesh.quic_pivot_bottom() == {"FINISHED"}
+    bpy.context.view_layer.update()
+    assert other.data == mesh and obj.data != mesh
+    assert world_vertices(other) == before and world_vertices(obj) == target_before
+    assert abs(obj.matrix_world.translation.z - pivot.get_object_bottom_center_world_location(obj).z) < 1e-5
+    assert bpy.context.selected_objects == [obj]
+    bpy.data.objects.remove(other, do_unlink=True)
+
+
+def test_constrained_grounding(obj):
+    obj.location.z = 6
+    constraint = obj.constraints.new("LIMIT_LOCATION")
+    constraint.use_min_z = True
+    constraint.min_z = 5
+    bpy.context.view_layer.update()
+    before = obj.matrix_world.copy()
+    vertices = [tuple(v.co) for v in obj.data.vertices]
+    assert bpy.ops.object.bottom_selected_location() == {"CANCELLED"}
+    assert obj.matrix_world == before and vertices == [tuple(v.co) for v in obj.data.vertices]
+    constraint.min_z = -10
+    bpy.context.view_layer.update()
+    assert bpy.ops.object.bottom_selected_location() == {"FINISHED"}
+    assert abs(loc.get_object_bottom_center_world_location(obj).z) < 1e-5
+    obj.constraints.remove(constraint)
 
 
 def make_image(directory, name):
@@ -90,7 +128,6 @@ def test_export(obj, root):
         path, = directory.glob("*." + extension)
         assert path.stat().st_size > 100
         if fmt == "GLTF":
-            from urllib.parse import unquote
             data = json.loads(path.read_text())
             assert {entry["name"] for entry in data["nodes"]} >= {obj.name}
             color = data["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]
@@ -110,9 +147,70 @@ def test_export(obj, root):
         assert image.is_dirty and tuple(image.size) == (8, 8)
 
     with patch.object(exporter, "export_selected_model", side_effect=RuntimeError("injected")):
-        severity, message, _ = exporter.run_scene_batch_save(bpy.context, True, exporter.TARGET_OBJECT)
-        assert severity != {"INFO"} and "injected" in message
+        severity, message, status = exporter.run_scene_batch_save(bpy.context, True, exporter.TARGET_OBJECT)
+        assert severity == {"WARNING"} and "injected" in message and status == {"CANCELLED"}
+        assert bpy.ops.image.single_texture_model_save() == {"CANCELLED"}
     assert direct.image == image and set(bpy.data.images) == before_images
+
+
+def test_collection_instances(root):
+    bpy.ops.mesh.primitive_cube_add()
+    mesh = bpy.context.object
+    material = bpy.data.materials.new("InstancedMaterial")
+    material.use_nodes = True
+    mesh.data.materials.append(material)
+    image = make_image(root, "Instanced")
+    tree = material.node_tree
+    node = tree.nodes.new("ShaderNodeTexImage")
+    node.image = image
+    tree.links.new(node.outputs["Color"], tree.nodes["Principled BSDF"].inputs["Base Color"])
+
+    def instance(collection, name, target):
+        empty = bpy.data.objects.new(name, None)
+        collection.objects.link(empty)
+        empty.instance_type = "COLLECTION"
+        empty.instance_collection = target
+        return empty
+
+    source = bpy.data.collections.new("Source")
+    source.objects.link(mesh)
+    bpy.context.collection.objects.unlink(mesh)
+    nested = bpy.data.collections.new("Nested")
+    instance(nested, "Inner", source)
+    instance(nested, "Shared", source)
+    group = bpy.data.collections.new("Exportables")
+    bpy.context.scene.collection.children.link(group)
+    outer = instance(group, "Outer", nested)
+    bpy.context.view_layer.objects.active = outer
+    outer.select_set(True)
+    bpy.context.view_layer.update()
+    scene = bpy.context.scene
+    scene.scene_texture_batch_save_collection = group
+    scene.scene_texture_batch_save_model_format = "GLTF"
+    scene.scene_texture_batch_save_max_dimension = 2
+    for kind in (exporter.TARGET_OBJECT, exporter.TARGET_COLLECTION):
+        output = root / kind
+        bpy.context.window_manager.scene_texture_batch_save_directory = str(output)
+        severity, message, status = exporter.run_scene_batch_save(bpy.context, True, kind)
+        assert severity == {"INFO"} and status == {"FINISHED"}, message
+        moved = root / ("relocated-" + kind)
+        output.rename(moved)
+        model = json.loads(next(moved.glob("*.gltf")).read_text())
+        assert model["meshes"] and len(model["images"]) == 1
+        for entry in model["buffers"] + model["images"]:
+            artifact = (moved / unquote(entry["uri"])).resolve()
+            assert artifact.is_relative_to(moved) and artifact.is_file()
+        texture = bpy.data.images.load(str(moved / unquote(model["images"][0]["uri"])), check_existing=False)
+        assert tuple(texture.size) == (2, 2)
+        bpy.data.images.remove(texture)
+        assert node.image == image
+
+    # Hidden model targets must be rejected before publishing any texture.
+    outer.hide_set(True)
+    output = root / "hidden"
+    bpy.context.window_manager.scene_texture_batch_save_directory = str(output)
+    assert bpy.ops.image.scene_texture_batch_save() == {"CANCELLED"}
+    assert not list(output.iterdir())
 
 
 modules = (loc, pivot, exporter, tex_save)
@@ -120,9 +218,12 @@ for module in modules:
     module.register()
 try:
     obj = bpy.context.active_object
+    test_shared_pivot(obj)
+    test_constrained_grounding(obj)
     test_grounding(obj)
     with TemporaryDirectory() as root:
         test_export(obj, Path(root))
+        test_collection_instances(Path(root))
     assert tex_save.normalize_filename_base("CON.png") == "_CON"
     assert tex_save.normalize_filename_base("normal.png") == "normal"
 finally:

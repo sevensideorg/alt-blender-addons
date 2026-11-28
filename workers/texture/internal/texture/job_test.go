@@ -115,6 +115,25 @@ func TestOpaqueReduction(t *testing.T) {
 	}
 }
 
+// The fixture source is created with os.Create, so it reflects this process's umask.
+func TestOutputUsesNormalCreationPermissions(t *testing.T) {
+	job := fixture(t, 255)
+	if _, err := Run(job); err != nil {
+		t.Fatal(err)
+	}
+	input, err := os.Stat(job.Source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	output, err := os.Stat(job.Destination)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if output.Mode().Perm() != input.Mode().Perm() {
+		t.Fatalf("output mode %o, expected %o", output.Mode().Perm(), input.Mode().Perm())
+	}
+}
+
 func TestJPEGInputAndOutput(t *testing.T) {
 	job := fixture(t, 255)
 	job.Format = "JPEG"
