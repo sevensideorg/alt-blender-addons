@@ -1,6 +1,7 @@
 """Run isolated Blender processes and sample export RSS from outside the GIL."""
 import argparse
 from collections import defaultdict
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -91,7 +92,11 @@ def main():
         parser.error("counts, repeats, threads and timeout must be positive")
     args.blender = args.blender.resolve()
     args.results.mkdir(parents=True, exist_ok=True)
-    metadata = dict(platform=platform.platform(), cpu=platform.processor(),
+    exporter_path = Path(__file__).resolve().parents[1] / "ezy_quik_expoter.py"
+    metadata = dict(
+                    exporter_sha256=hashlib.sha256(exporter_path.read_bytes()).hexdigest(),
+                    git_dirty=bool(subprocess.check_output(["git", "status", "--porcelain"], text=True)),
+                    platform=platform.platform(), cpu=platform.processor(),
                     logical_cpus=os.cpu_count(), threads=args.threads, sample_interval_s=0.01,
                     git_commit=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
                     command_line=sys.argv, fixture="Linked cubes, one material, one albedo (UDIM has two tiles)",
@@ -101,6 +106,7 @@ def main():
         previous = json.loads((args.results / "results.json").read_text())
         assert previous["metadata"]["git_commit"] == metadata["git_commit"]
         assert previous["metadata"]["threads"] == args.threads
+        assert previous["metadata"].get("exporter_sha256") == metadata["exporter_sha256"], "Exporter changed since previous run"
         results = previous["runs"]
         for result in results:
             result.setdefault("export_success", result["validated"])

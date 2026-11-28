@@ -3,7 +3,7 @@ bl_info = {
     "name": "EZY Quik Expoter",
     "author": "ALT Tech",
     "license": "MIT",
-    "version": (1, 9, 0),
+    "version": (1, 9, 1),
     "blender": (4, 5, 0),
     "location": "View3D > Sidebar > Quik Exporter",
     "description": "Export collection or single-object textures and models",
@@ -808,7 +808,7 @@ def export_fbx_model(output_path):
     ensure_export_operator_finished(result, "FBX")
 
 
-def export_gltf_model(output_path):
+def export_gltf_model(output_path, has_udim=False):
     if not hasattr(bpy.ops.export_scene, "gltf"):
         raise RuntimeError("glTF exporter is unavailable")
 
@@ -821,25 +821,28 @@ def export_gltf_model(output_path):
         export_cameras=False,
         export_lights=False,
         export_image_format=GLTF_EXPORT_IMAGE_FORMAT,
-        export_keep_originals=True,
+        # Blender 4.5 must split UDIM materials per tile and encode their images.
+        export_keep_originals=not has_udim,
         will_save_settings=False,
     )
     ensure_export_operator_finished(result, "glTF")
 
 
-def export_selected_model(output_path, model_export_format):
+def export_selected_model(output_path, model_export_format, has_udim=False):
     if model_export_format == MODEL_EXPORT_FORMAT_FBX:
         export_fbx_model(output_path)
         return
 
     if model_export_format == MODEL_EXPORT_FORMAT_GLTF:
-        export_gltf_model(output_path)
+        export_gltf_model(output_path, has_udim=has_udim)
         return
 
     raise RuntimeError(f"Unsupported model export format: {model_export_format}")
 
 
-def export_target_model(context, target, export_objects, output_directory, model_export_format):
+def export_target_model(
+    context, target, export_objects, output_directory, model_export_format, has_udim=False
+):
     if not export_objects:
         raise RuntimeError(
             f"No exportable model objects were found in {getattr(target, 'name', 'target')}"
@@ -857,7 +860,7 @@ def export_target_model(context, target, export_objects, output_directory, model
     active_object = context.view_layer.objects.active
     try:
         select_export_objects(context, export_objects)
-        export_selected_model(output_path, model_export_format)
+        export_selected_model(output_path, model_export_format, has_udim=has_udim)
     finally:
         for obj in context.selected_objects:
             obj.select_set(False)
@@ -910,7 +913,10 @@ def save_resized_image_copy(image, output_path, analysis):
     extension = ".exr" if image.is_float else ".png"
     with TemporaryDirectory() as directory:
         tiled = image.source == "TILED"
-        if image.source == "FILE" and not image.is_dirty and not image.packed_file:
+        source_tiles = [analysis.source_path.replace("<UDIM>", str(tile.number))
+                        for tile in image.tiles] if tiled else [analysis.source_path]
+        if (image.source in {"FILE", "TILED"} and not image.is_dirty
+                and not image.packed_files and all(os.path.isfile(path) for path in source_tiles)):
             template = analysis.source_path
         else:
             template = os.path.join(directory, ("source.<UDIM>" if tiled else "source") + extension)
@@ -1062,7 +1068,8 @@ def run_scene_batch_save(context, include_model, target_kind=TARGET_COLLECTION):
                 for refs, output_path in outputs:
                     bind_exported_image(stack, refs, output_path)
                 model_path = export_target_model(
-                    context, target, model_objects, output_directory, model_export_format
+                    context, target, model_objects, output_directory, model_export_format,
+                    has_udim=any(refs[0].image.source == "TILED" for refs, _ in outputs),
                 )
         except Exception as exc:
             failures.append(f"Model: {exc}")
